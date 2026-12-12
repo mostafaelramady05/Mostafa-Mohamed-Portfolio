@@ -6,8 +6,8 @@ const Intake = () => {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
-      <main className="pt-24">
-        <IntakeForm />
+      <main id="main" tabIndex={-1}>
+        <IntakeForm standalone />
       </main>
       <Footer />
     </div>

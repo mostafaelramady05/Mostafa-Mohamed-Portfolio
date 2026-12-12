@@ -2,9 +2,9 @@
 
 # Mostafa Mohamed Elramady
 
-### Data Analyst · Business Intelligence
+### Data Analyst & General Accountant
 
-**Financial understanding. Operational insight. Practical solutions.**
+**Power BI reporting and invoice automation with n8n and Daftra**
 
 [**Explore my portfolio ↗**](https://mostafa-mohamed-portfolio-one.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/mostafa-mohamed-2749b42a4/) · [Email](mailto:mostafaelramady516@gmail.com)
 
@@ -22,7 +22,7 @@ Based in **Egypt** · Fourth-year **BIS student at Tanta University**, Excellent
 | ------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | Business reporting and KPI design     | Power BI · DAX · Data Modeling    | [Hospitality performance](https://mostafa-mohamed-portfolio-one.vercel.app/projects/saudi-childcare-performance)                      |
 | Preparing and combining business data | Excel · Power Query · Power Pivot | [Production and material planning](https://mostafa-mohamed-portfolio-one.vercel.app/projects/manufacturing-mrp-inventory)             |
-| Queries and data transformations      | SQL · dbt                         | Tools in my analytics toolkit; each case study specifies the tools used.                                                              |
+| Queries and data transformations      | Python · SQL                      | [From HTML to SQL](https://mostafa-mohamed-portfolio-one.vercel.app/projects/html-to-sql-automation)                                  |
 | Improving recurring processes         | n8n · APIs · ERP Systems · Daftra | [Explore the live invoice workflow](https://mostafaelramady05.github.io/AI-Assisted-Purchase-Invoice-Automation/workflow-viewer.html) |
 
 ## Selected client work
@@ -88,6 +88,8 @@ npm run dev
 npm run build
 ```
 
-Project content lives in `src/data/projects.ts`. The homepage sections are in `src/components/`; case-study pages are in `src/pages/ProjectDetail.tsx`.
+Project content lives in `src/data/projects.ts`. The homepage sections are in `src/components/` and the case studies use `src/pages/ProjectDetail.tsx`. The CV download uses `public/Mostafa-Elramady-CV.pdf`.
+
+The build creates an HTML page with sharing metadata for each project and a sitemap. Run `npm run preview` after building to test direct links. If the production domain changes, update `src/data/metadata.ts`, `index.html`, `public/robots.txt` and the links in the CV.
 
 </details>

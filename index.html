@@ -3,28 +3,33 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f8fafc" />
-    <title>Mostafa Elramady | Data Analyst</title>
-    <meta name="description" content="Portfolio of Mostafa Elramady — a data analyst with accounting experience, building Power BI dashboards and improving business reporting for Egyptian and Saudi businesses." />
+    <meta name="theme-color" content="#fbfaf9" />
     <meta name="author" content="Mostafa Elramady" />
-
-    <meta property="og:title" content="Mostafa Elramady | Data Analyst" />
-    <meta property="og:description" content="Real business dashboards, reporting systems, and practical data automation workflows." />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/Mostafa-hero.png" />
-
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Mostafa Elramady | Data Analyst" />
-    <meta name="twitter:description" content="Business intelligence dashboards, reporting systems, and practical automation workflows." />
-    <meta name="twitter:image" content="/Mostafa-hero.png" />
-
+    <!-- page-metadata -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Mostafa Mohamed Elramady",
+        "alternateName": "Mostafa Elramady",
+        "jobTitle": ["Data Analyst", "General Accountant"],
+        "url": "https://mostafa-mohamed-portfolio-one.vercel.app/",
+        "image": "https://mostafa-mohamed-portfolio-one.vercel.app/mostafa-960.webp",
+        "sameAs": [
+          "https://github.com/mostafaelramady05",
+          "https://www.linkedin.com/in/mostafa-mohamed-2749b42a4/"
+        ]
+      }
+    </script>
     <script>
-      (function () {
-        const storedTheme = localStorage.getItem("darkMode");
-        const isDark = storedTheme === "true";
-        document.documentElement.classList.toggle("dark", isDark);
-        if (storedTheme === null) localStorage.setItem("darkMode", "false");
-      })();
+      try {
+        if (localStorage.getItem("darkMode") === "true") document.documentElement.classList.add("dark");
+      } catch {
+        // Use the default theme if storage is blocked.
+      }
     </script>
   </head>
   <body>

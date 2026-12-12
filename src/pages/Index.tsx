@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
@@ -7,16 +6,11 @@ import Projects from "@/components/Projects";
 import IntakeForm from "@/components/IntakeForm";
 import Footer from "@/components/Footer";
 
-const Index = () => {
-  useEffect(() => {
-    const storedTheme = localStorage.getItem("darkMode");
-    document.documentElement.classList.toggle("dark", storedTheme === "true");
-  }, []);
-
+export default function Index() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <>
       <Header />
-      <main>
+      <main id="main" tabIndex={-1}>
         <Hero />
         <Projects />
         <Skills />
@@ -24,8 +18,6 @@ const Index = () => {
         <IntakeForm />
       </main>
       <Footer />
-    </div>
+    </>
   );
-};
-
-export default Index;
+}

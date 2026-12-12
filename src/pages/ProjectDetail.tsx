@@ -1,220 +1,117 @@
-import WorkflowShowcase from "@/components/WorkflowShowcase";
-import { useEffect } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
-import {
-  ArrowLeft,
-  ExternalLink,
-  Github,
-  Linkedin,
-  ShieldCheck,
-} from "lucide-react";
+import { Link, useParams } from "react-router-dom";
+import { ArrowLeft, ArrowUpRight, Expand, Github, Linkedin } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import ProjectPreview from "@/components/ProjectPreview";
 import WorkflowDiagram from "@/components/WorkflowDiagram";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import WorkflowShowcase from "@/components/WorkflowShowcase";
 import { getProjectBySlug } from "@/data/projects";
+import NotFound from "./NotFound";
 
-const ProjectDetail = () => {
+const sampleQuery = `WITH listings(id, city) AS (
+  VALUES (1, 'Cairo'), (1, 'Cairo'),
+         (2, 'Cairo'), (3, 'Jeddah')
+)
+SELECT city,
+       COUNT(DISTINCT id) AS total
+FROM listings
+GROUP BY city
+ORDER BY total DESC;`;
+
+function SqlExample() {
+  return (
+    <figure className="min-w-0">
+      <pre className="whitespace-pre-wrap rounded-2xl bg-[#102f28] p-4 text-xs leading-relaxed text-emerald-100 sm:p-7 sm:text-sm"
+        aria-label="SQL query using four example rows"><code>{sampleQuery}</code></pre>
+      <figcaption className="mt-3 text-sm leading-relaxed text-muted-foreground">
+        In this SQLite example, the first record appears twice. Counting distinct IDs gives two listings in Cairo and one in Jeddah.
+      </figcaption>
+    </figure>
+  );
+}
+
+export default function ProjectDetail() {
   const { slug } = useParams();
   const project = getProjectBySlug(slug);
+  if (!project) return <NotFound />;
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "auto" });
-  }, [slug]);
-
-  if (!project) return <Navigate to="/404" replace />;
-
-  const isInvoiceWorkflow = project.slug === "purchase-invoice-automation";
-  const workflowUrl = project.links?.find((link) => link.type === "live")?.url;
+  const isInvoice = project.slug === "purchase-invoice-automation";
+  const back = "/#" + project.slug;
+  const preview = project.featured ? <ProjectPreview slug={project.slug} interactive />
+    : isInvoice ? <WorkflowShowcase />
+    : project.slug === "html-to-sql-automation" ? <SqlExample /> : null;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <>
       <Header />
-      <main className="pt-28 pb-20">
-        <section className="container max-w-6xl mx-auto px-4">
-          <Link
-            to="/#projects"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-primary transition-colors mb-8"
-          >
-            <ArrowLeft className="w-4 h-4" /> Back to featured work
-          </Link>
-
-          <div className="grid lg:grid-cols-[1fr_0.72fr] gap-10 items-start">
-            <div>
-              <div className="flex flex-wrap gap-2 mb-5">
-                <Badge
-                  variant="outline"
-                  className="bg-primary/5 border-primary/20 text-primary"
-                >
-                  {project.badge}
-                </Badge>
-                <Badge variant="outline">{project.category}</Badge>
+      <main id="main" tabIndex={-1} className="wrap pb-16 pt-4 sm:pt-8">
+        <Link to={back} className="text-link mb-6"><ArrowLeft /> Back to work</Link>
+        <section className={preview ? "grid items-center gap-8 lg:grid-cols-[6fr_5fr] lg:gap-16" : "max-w-3xl"}>
+          <div>
+            <p className="mb-3 text-sm font-semibold text-primary">{project.badge}</p>
+            <h1 className="text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl xl:text-6xl">{project.title}</h1>
+            <p className="mt-5 text-lg leading-relaxed text-muted-foreground">{project.summary}</p>
+            <p className="mt-4 text-sm font-medium leading-relaxed">{project.tools.join(" · ")}</p>
+            {project.links?.length && (
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+                {project.links.map(({ type, label, url }) => {
+                  const Icon = type === "github" ? Github : type === "linkedin" ? Linkedin : ArrowUpRight;
+                  return (
+                    <a key={url} className={type === "live" ? "action inline-flex" : "text-link"}
+                      href={url} target="_blank" rel="noreferrer">
+                      {label} <Icon />
+                    </a>
+                  );
+                })}
               </div>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.04] mb-6">
-                {project.title}
-              </h1>
-              <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed max-w-3xl">
-                {project.summary}
-              </p>
-            </div>
+            )}
+          </div>
+          {preview}
+        </section>
 
-            <aside className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-              <p className="text-xs font-bold uppercase tracking-[0.15em] text-muted-foreground mb-4">
-                Tools used
-              </p>
-              <div className="flex flex-wrap gap-2 mb-6">
-                {project.tools.map((tool) => (
-                  <span
-                    key={tool}
-                    className="rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-foreground"
-                  >
-                    {tool}
-                  </span>
-                ))}
-              </div>
-              {project.links?.length ? (
-                <div className="space-y-2">
-                  {project.links.map((link) => {
-                    const Icon =
-                      link.type === "github"
-                        ? Github
-                        : link.type === "linkedin"
-                          ? Linkedin
-                          : ExternalLink;
-                    return (
-                      <Button
-                        key={link.url}
-                        asChild
-                        variant={link.type === "live" ? "default" : "outline"}
-                        className="w-full justify-between rounded-xl"
-                      >
-                        <a href={link.url} target="_blank" rel="noreferrer">
-                          {link.label}
-                          <Icon className="w-4 h-4" />
-                        </a>
-                      </Button>
-                    );
-                  })}
-                </div>
-              ) : null}
-            </aside>
+        <section className="mt-10 grid gap-6 border-t border-border py-10 md:grid-cols-[1fr_2fr] md:gap-14">
+          <h2 className="text-2xl font-bold tracking-tight">The challenge</h2>
+          <div className="space-y-3 leading-relaxed">
+            <p className="text-lg font-medium">{project.problem}</p>
+            <p className="text-muted-foreground">{project.businessContext}</p>
           </div>
         </section>
 
-        {isInvoiceWorkflow ? (
-          <section
-            className="container max-w-4xl mx-auto px-4 mt-14"
-            aria-label="Interactive invoice workflow overview"
-          >
-            <WorkflowShowcase href={workflowUrl} />
-          </section>
-        ) : project.images?.length ? (
-          <section className="container max-w-6xl mx-auto px-4 mt-14">
-            <div
-              className={`grid gap-5 ${project.images.length > 1 ? "lg:grid-cols-2" : "grid-cols-1"}`}
-            >
-              {project.images.map((image) => (
-                <figure
-                  key={image.src}
-                  className="rounded-3xl border border-border bg-card p-3 sm:p-4 shadow-sm overflow-hidden"
-                >
-                  <a
-                    href={image.src}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`Open full-size image: ${image.alt}`}
-                    className="block focus-visible:ring-2 focus-visible:ring-primary rounded-2xl"
-                  >
-                    <img
-                      src={image.src}
-                      alt={image.alt}
-                      className="w-full rounded-2xl border border-border/60 bg-muted object-contain"
-                    />
-                  </a>
-                  {image.caption && (
-                    <figcaption className="px-2 pt-3 pb-1 text-sm text-muted-foreground">
-                      {image.caption}
-                    </figcaption>
-                  )}
-                </figure>
-              ))}
-            </div>
-          </section>
-        ) : null}
+        {!isInvoice && project.images?.map(({ src, alt, width, height, caption }, index) => (
+          <figure key={src} className="mx-auto mb-10 max-w-5xl">
+            <a href={src} target="_blank" rel="noreferrer" className="group block rounded-xl">
+              <img src={src} alt={alt} width={width} height={height} loading={index ? "lazy" : "eager"}
+                className="w-full rounded-xl border border-border bg-muted" />
+              <span className="text-link mt-1 group-hover:underline"><Expand /> Open full size</span>
+            </a>
+            {caption && <figcaption className="max-w-3xl text-sm leading-relaxed text-muted-foreground">{caption}</figcaption>}
+          </figure>
+        ))}
 
-        <section className="container max-w-6xl mx-auto px-4 mt-16">
-          <div className="grid md:grid-cols-2 gap-5">
-            <article className="rounded-2xl border border-border bg-card p-6 sm:p-7">
-              <p className="text-xs font-bold uppercase tracking-[0.15em] text-primary mb-3">
-                01 / Problem
-              </p>
-              <h2 className="text-2xl font-bold mb-3">What needed fixing</h2>
-              <p className="text-muted-foreground leading-relaxed">
-                {project.problem}
-              </p>
-            </article>
-            <article className="rounded-2xl border border-border bg-card p-6 sm:p-7">
-              <p className="text-xs font-bold uppercase tracking-[0.15em] text-primary mb-3">
-                02 / Context
-              </p>
-              <h2 className="text-2xl font-bold mb-3">Business context</h2>
-              <p className="text-muted-foreground leading-relaxed">
-                {project.businessContext}
-              </p>
-            </article>
+        <section className="grid gap-6 border-t border-border py-10 md:grid-cols-[1fr_2fr] md:gap-14">
+          <h2 className="text-2xl font-bold tracking-tight">What I built</h2>
+          <ul className="list-disc space-y-3 ps-5 leading-relaxed text-muted-foreground marker:text-primary">
+            {project.built.map((item) => <li key={item}>{item}</li>)}
+          </ul>
+        </section>
+        {!isInvoice && (
+          <section className="border-t border-border py-10">
+            <h2 className="mb-5 text-2xl font-bold tracking-tight">How it works</h2>
+            <WorkflowDiagram steps={project.workflow} />
+          </section>
+        )}
+        <section className="grid gap-6 border-t border-border pt-10 md:grid-cols-[1fr_2fr] md:gap-14">
+          <h2 className="text-2xl font-bold tracking-tight">What it tells us</h2>
+          <div>
+            <p className="text-lg leading-relaxed">{project.value}</p>
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2">
+              <Link to="/#contact" className="action inline-flex">Discuss a similar project <ArrowUpRight /></Link>
+              <Link to={back} className="text-link">Back to work</Link>
+            </div>
           </div>
-
-          <article className="rounded-3xl border border-border bg-card p-6 sm:p-8 mt-5">
-            <p className="text-xs font-bold uppercase tracking-[0.15em] text-primary mb-3">
-              03 / Build
-            </p>
-            <h2 className="text-2xl sm:text-3xl font-bold mb-6">
-              What I built
-            </h2>
-            <div className="grid sm:grid-cols-2 gap-4">
-              {project.built.map((item) => (
-                <div
-                  key={item}
-                  className="flex items-start gap-3 rounded-xl bg-muted/40 p-4"
-                >
-                  <ShieldCheck className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-                  <p className="text-sm leading-relaxed text-foreground/[0.85]">
-                    {item}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </article>
-
-          {!isInvoiceWorkflow && (
-            <article className="rounded-3xl border border-border bg-card p-6 sm:p-8 mt-5">
-              <p className="text-xs font-bold uppercase tracking-[0.15em] text-primary mb-3">
-                04 / Workflow
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-bold mb-6">
-                How it works
-              </h2>
-              <WorkflowDiagram steps={project.workflow} />
-            </article>
-          )}
-
-          <article className="rounded-3xl border border-primary/20 bg-primary/[0.045] p-6 sm:p-8 mt-5">
-            <p className="text-xs font-bold uppercase tracking-[0.15em] text-primary mb-3">
-              05 / Value
-            </p>
-            <h2 className="text-2xl sm:text-3xl font-bold mb-3">
-              Result / business value
-            </h2>
-            <p className="text-muted-foreground leading-relaxed max-w-4xl">
-              {project.value}
-            </p>
-          </article>
         </section>
       </main>
       <Footer />
-    </div>
+    </>
   );
-};
-
-export default ProjectDetail;
+}

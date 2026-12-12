@@ -12,3 +12,4 @@ Allow: /
 
 User-agent: *
 Allow: /
+Sitemap: https://mostafa-mohamed-portfolio-one.vercel.app/sitemap.xml

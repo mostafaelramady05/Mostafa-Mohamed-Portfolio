@@ -1,170 +1,77 @@
 import { useState } from "react";
-import {
-  Upload,
-  ScanText,
-  ShieldCheck,
-  DatabaseZap,
-  CheckCheck,
-  Workflow,
-  ArrowUpRight,
-} from "lucide-react";
+import { ArrowUpRight, CheckCheck, DatabaseZap, ScanText, ShieldCheck, Upload } from "lucide-react";
 
 const workflowStages = [
   {
     label: "Upload",
     icon: Upload,
-    title: "Start with the original document.",
-    description:
-      "Accept the uploaded document and preserve its source file before processing.",
-    outcome: "Original document preserved",
-    tag: "DOCUMENT INTAKE",
+    title: "Keep the original invoice",
+    description: "The workflow saves the uploaded document so the accountant can compare the entry with its source later.",
   },
   {
     label: "Extract",
     icon: ScanText,
-    title: "Turn the document into structured data.",
-    description:
-      "Classify the document and extract fields for the relevant accounting path.",
-    outcome: "Structured document fields",
-    tag: "AI-ASSISTED EXTRACTION",
+    title: "Read the invoice fields",
+    description: "OCR and AI identify the document type and extract fields such as the supplier and invoice number for accounting checks.",
   },
   {
     label: "Validate",
     icon: ShieldCheck,
-    title: "Check the accounting details.",
-    description:
-      "Review buyer identity, required fields, duplicates, and supplier matching. Uncertain cases need review.",
-    outcome: "Validated data or a review outcome",
-    tag: "ACCOUNTING CONTROLS",
+    title: "Catch duplicates and uncertain matches",
+    description: "Check the buyer, required fields, invoice number and supplier. If the supplier match is unclear, hold the invoice for review.",
   },
   {
     label: "Record",
     icon: DatabaseZap,
-    title: "Connect the result to Daftra.",
-    description:
-      "Route to the appropriate accounting transaction and attach the source document where applicable.",
-    outcome: "ERP posting and attachment",
-    tag: "ERP INTEGRATION",
+    title: "Post the approved transaction",
+    description: "Once the checks pass, n8n sends the transaction to Daftra through its API and attaches the original invoice where applicable.",
   },
   {
     label: "Verify",
     icon: CheckCheck,
-    title: "Confirm what actually happened.",
-    description:
-      "Check the saved result where needed, update processing status, and surface uncertain saves for reconciliation.",
-    outcome: "Traceable processing outcome",
-    tag: "VERIFICATION & TRACKING",
+    title: "Check that the transaction was saved",
+    description: "If a supplier payment can’t be confirmed, flag it for reconciliation. Retrying immediately could record the payment twice.",
   },
 ];
 
-const WorkflowShowcase = ({ href }: { href?: string }) => {
+export default function WorkflowShowcase({ href }: { href?: string }) {
   const [active, setActive] = useState(0);
   const current = workflowStages[active];
-  const Icon = current.icon;
   return (
-    <div className="relative isolate overflow-hidden rounded-[1.5rem] border border-emerald-950 bg-[#102b26] text-white shadow-xl shadow-emerald-950/10">
-      <div
-        aria-hidden="true"
-        className="absolute -right-24 -top-24 h-64 w-64 rounded-full bg-emerald-300/10 blur-3xl pointer-events-none"
-      />
-      <div className="relative px-5 py-4 sm:px-7 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10">
-            <Workflow className="w-4 h-4 text-emerald-200" />
-          </span>
-          <span className="text-sm font-semibold">Document → Accounting</span>
-        </div>
-        <span className="font-mono text-[10px] tracking-wider text-emerald-200/80">
-          n8n × DAFTRA
-        </span>
+    <div className="min-w-0 rounded-2xl bg-[#102f28] px-3 py-6 text-white min-[375px]:px-5 sm:p-8">
+      <div className="mb-6 flex items-center justify-between gap-2 text-sm font-semibold">
+        <span>n8n to Daftra</span>
+        <span className="text-emerald-200">Step {active + 1} of {workflowStages.length}</span>
       </div>
-      <div className="relative p-5 sm:p-7">
-        <div className="flex items-start justify-between gap-4 mb-7">
-          <div>
-            <p className="text-[10px] font-semibold tracking-[0.18em] text-emerald-200/70 mb-2">
-              EXPLORE THE PROCESS
-            </p>
-            <h4 className="text-xl sm:text-2xl font-semibold tracking-tight">
-              One document. A connected process.
-            </h4>
-          </div>
-          <span className="shrink-0 font-mono text-xs text-white/50 pt-1">
-            0{active + 1} / 05
-          </span>
-        </div>
-        <div className="relative mb-7">
-          <div
-            aria-hidden="true"
-            className="absolute h-px bg-white/15 top-6 left-[10%] right-[10%]"
-          />
-          <div
-            className="relative grid grid-cols-5 gap-1 sm:gap-2"
-            role="group"
-            aria-label="Explore workflow stages"
+      <div className="relative grid grid-cols-5" role="group" aria-label="Explore workflow stages">
+        <div aria-hidden="true" className="absolute inset-x-[10%] top-6 h-px bg-white/30" />
+        {workflowStages.map(({ label, icon: Icon }, index) => (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={active === index}
+            aria-controls="workflow-stage-detail"
+            onClick={() => setActive(index)}
+            className="group relative flex flex-col items-center gap-2 rounded-lg text-xs font-medium outline-emerald-200 hover:text-emerald-200 aria-pressed:text-emerald-200 sm:text-sm"
           >
-            {workflowStages.map((stage, index) => {
-              const StageIcon = stage.icon;
-              return (
-                <button
-                  key={stage.label}
-                  type="button"
-                  aria-pressed={active === index}
-                  aria-controls="workflow-stage-detail"
-                  onClick={() => setActive(index)}
-                  className="group flex flex-col items-center gap-3 min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 focus-visible:ring-offset-4 focus-visible:ring-offset-[#102b26] py-1"
-                >
-                  <span
-                    className={`relative flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl border transition-all duration-200 ${active === index ? "bg-emerald-200 border-emerald-200 text-emerald-950 shadow-[0_0_24px_#a7f3d026] -translate-y-1" : "bg-[#183a32] border-white/15 text-emerald-100/70 group-hover:border-emerald-200/60"}`}
-                  >
-                    <StageIcon className="w-5 h-5" />
-                  </span>
-                  <span
-                    className={`text-[10px] sm:text-xs font-medium ${active === index ? "text-emerald-200" : "text-white/65"}`}
-                  >
-                    {stage.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-        <div
-          id="workflow-stage-detail"
-          aria-live="polite"
-          aria-atomic="true"
-          className="rounded-2xl border border-white/10 bg-black/15 p-5 min-h-[222px] sm:min-h-[208px]"
-        >
-          <p className="flex items-center gap-2 text-[9px] sm:text-[10px] tracking-[0.13em] font-semibold text-emerald-200/80 mb-3">
-            <Icon className="w-3.5 h-3.5" />
-            {current.tag}
-          </p>
-          <h5 className="text-lg font-semibold mb-2">{current.title}</h5>
-          <p className="text-sm text-white/65 leading-relaxed">
-            {current.description}
-          </p>
-          <p className="flex items-start gap-2 text-xs text-emerald-200 mt-4">
-            <CheckCheck className="w-4 h-4 shrink-0" />
-            {current.outcome}
-          </p>
-        </div>
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[11px] text-white/50">
-            Interactive overview · Select a stage
-          </p>
-          {href && (
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-200 hover:text-white transition-colors"
-            >
-              Explore all 132 nodes <ArrowUpRight className="w-4 h-4" />
-            </a>
-          )}
-        </div>
+            <span className="flex size-11 items-center justify-center rounded-full border border-white/30 bg-[#183e34] transition-colors group-hover:border-emerald-200 group-aria-pressed:bg-emerald-200 group-aria-pressed:text-emerald-950 sm:size-12">
+              <Icon aria-hidden="true" className="size-5" />
+            </span>
+            {label}
+          </button>
+        ))}
       </div>
+      <div id="workflow-stage-detail" aria-live="polite" aria-atomic="true"
+        className="mt-6 min-h-40 border-t border-white/20 pt-5 sm:min-h-32">
+        <p className="mb-2 text-lg font-bold">{current.title}</p>
+        <p className="text-sm leading-relaxed text-white/85">{current.description}</p>
+      </div>
+      {href && (
+        <a href={href} target="_blank" rel="noreferrer"
+          className="text-link mt-2 text-emerald-200 outline-emerald-200">
+          Explore the workflow map <ArrowUpRight />
+        </a>
+      )}
     </div>
   );
-};
-
-export default WorkflowShowcase;
+}

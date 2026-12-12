@@ -1,138 +1,88 @@
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { cn } from "@/lib/utils";
-import { useEffect, useState, type MouseEvent } from "react";
-import { Menu, Moon, Sun, X } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 
-const Header = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(false);
-  const location = useLocation();
+const sections = [
+  { name: "Work", href: "/#projects" },
+  { name: "Skills", href: "/#skills" },
+  { name: "About", href: "/#about" },
+  { name: "Contact", href: "/#contact" },
+];
+
+export default function Header() {
+  const [open, setOpen] = useState(false);
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLElement>(null);
+  const { hash, key } = useLocation();
+
+  useEffect(() => setOpen(false), [key]);
 
   useEffect(() => {
-    const storedTheme = localStorage.getItem("darkMode");
-    const shouldBeDark = storedTheme === "true";
-    setIsDarkMode(shouldBeDark);
-    document.documentElement.classList.toggle("dark", shouldBeDark);
-    if (storedTheme === null) localStorage.setItem("darkMode", "false");
-
-    const handleScroll = () => setIsScrolled(window.scrollY > 18);
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  const toggleDarkMode = () => {
-    const next = !isDarkMode;
-    setIsDarkMode(next);
-    document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem("darkMode", String(next));
-  };
-
-  const navLinks = [
-    { name: "Work", href: "/#projects" },
-    { name: "Skills", href: "/#skills" },
-    { name: "About", href: "/#about" },
-    { name: "Contact", href: "/#contact" },
-  ];
-
-  const handleNav = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (!href.includes("#")) {
-      setIsMobileMenuOpen(false);
-      return;
+    if (!open) return;
+    function closeOutside(event: Event) {
+      const target = event.target as Node;
+      if (!menu.current?.contains(target) && !trigger.current?.contains(target)) setOpen(false);
     }
-    e.preventDefault();
-    if (location.pathname !== "/") {
-      window.location.href = href;
-      return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+        trigger.current?.focus();
+      }
     }
-    const target = document.querySelector(href.replace("/#", "#"));
-    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-    setIsMobileMenuOpen(false);
-  };
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("focusin", closeOutside);
+    };
+  }, [open]);
+
+  function switchTheme() {
+    const enabled = !dark;
+    setDark(enabled);
+    document.documentElement.classList.toggle("dark", enabled);
+    try {
+      localStorage.setItem("darkMode", String(enabled));
+    } catch {
+      // The current document can still switch themes when storage is blocked.
+    }
+  }
+
+  const links = sections.map(({ name, href }) => (
+    <Link key={href} to={href} aria-current={href === "/" + hash ? "location" : undefined}
+      className="block px-4 py-3 text-sm font-semibold text-muted-foreground hover:text-primary aria-[current]:text-primary">
+      {name}
+    </Link>
+  ));
 
   return (
-    <>
-      <div className="fixed top-4 left-0 w-full z-50 flex justify-center px-4 pointer-events-none">
-        <motion.header
-          layout
-          transition={{ duration: 0.35 }}
-          className={cn(
-            "pointer-events-auto w-full max-w-7xl h-14 flex items-center justify-between rounded-2xl px-3 sm:px-4 transition-all duration-300",
-            isScrolled
-              ? "bg-card/90 backdrop-blur-xl border border-border shadow-lg shadow-black/[0.04]"
-              : "bg-background/70 backdrop-blur-md border border-border/70"
-          )}
-        >
-          <Link to="/" className="flex items-center gap-2 font-bold tracking-tight" aria-label="Mostafa Elramady home">
-            <span className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center text-xs font-extrabold">ME</span>
-            <span className="hidden sm:inline">Mostafa Elramady</span>
+    <header className="sticky top-0 z-50 border-b border-border/75 bg-background">
+      <div className="wrap flex h-[4.5rem] items-center justify-between gap-2">
+        <Link to="/" className="inline-flex items-center gap-2.5 text-lg font-extrabold tracking-tight" aria-label="Mostafa Elramady home">
+          <span aria-hidden="true" className="brand-mark"><i /><i /><i /></span>
+          <span>Mostafa<span className="hidden min-[380px]:inline"> Elramady</span></span>
+        </Link>
+        <nav aria-label="Main" className="hidden items-center lg:flex">{links}</nav>
+        <div className="flex items-center gap-1 sm:gap-3">
+          <button onClick={switchTheme} className="icon-link" aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}>
+            {dark ? <Sun /> : <Moon />}
+          </button>
+          <Link className="action hidden sm:inline-flex" to="/#contact">
+            Start a project <ArrowUpRight />
           </Link>
-
-          <nav className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                onClick={(e) => handleNav(e, link.href)}
-                className="px-3.5 py-2 text-sm font-medium rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-              >
-                {link.name}
-              </a>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={toggleDarkMode}
-              className="w-9 h-9 rounded-lg border border-border bg-background flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
-              aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
-            >
-              {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
-            <a
-              href="/#contact"
-              onClick={(e) => handleNav(e, "/#contact")}
-              className="hidden sm:inline-flex h-9 items-center rounded-lg bg-foreground px-4 text-sm font-semibold text-background hover:opacity-90 transition-opacity"
-            >
-              Start a Project
-            </a>
-            <button
-              className="md:hidden w-9 h-9 rounded-lg border border-border bg-background flex items-center justify-center"
-              onClick={() => setIsMobileMenuOpen((open) => !open)}
-              aria-label="Toggle navigation menu"
-              aria-expanded={isMobileMenuOpen}
-            >
-              {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-            </button>
-          </div>
-        </motion.header>
+          <button ref={trigger} className="icon-link lg:hidden" onClick={() => setOpen(!open)}
+            aria-label="Toggle navigation menu" aria-expanded={open} aria-controls="mobile-links">
+            {open ? <X /> : <Menu />}
+          </button>
+        </div>
       </div>
-
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            className="fixed top-[78px] left-4 right-4 z-40 rounded-2xl border border-border bg-card/95 backdrop-blur-xl p-3 shadow-xl md:hidden"
-          >
-            {navLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                onClick={(e) => handleNav(e, link.href)}
-                className="block rounded-xl px-4 py-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-              >
-                {link.name}
-              </a>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+      <nav id="mobile-links" ref={menu} hidden={!open} aria-label="Mobile"
+        className="absolute inset-x-0 top-full border-b border-border bg-background px-2 pb-3 shadow-lg lg:hidden">
+        {links}
+      </nav>
+    </header>
   );
-};
-
-export default Header;
+}

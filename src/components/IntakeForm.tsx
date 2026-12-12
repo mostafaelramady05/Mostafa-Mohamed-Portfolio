@@ -1,189 +1,206 @@
-import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { CheckCircle2, Loader2, RotateCcw, Send } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { CheckCircle2, ChevronDown, Loader2, Mail, Send } from "lucide-react";
 
-const content = {
+const ACCESS_KEY = "a31ef162-aa1a-42fa-a588-65879fff4f18";
+const budgets = [
+  { value: "Undecided", en: "Not sure yet", ar: "لم أحدد بعد" },
+  { value: "Under 500 USD", en: "Under $500", ar: "أقل من 500" },
+  { value: "500 to under 1500 USD", en: "$500 to under $1,500", ar: "من 500 إلى أقل من 1,500" },
+  { value: "1500 to under 5000 USD", en: "$1,500 to under $5,000", ar: "من 1,500 إلى أقل من 5,000" },
+  { value: "5000 USD or more", en: "$5,000 or more", ar: "5,000 فأكثر" },
+];
+
+const copy = {
   en: {
-    title: "Start a Project",
-    desc: "Tell me what is happening in the business today and what you want the data or workflow to do better.",
-    identity: "Contact details",
-    project: "Project context",
-    name: "Full name *",
-    email: "Email address *",
-    company: "Company / industry",
-    whatsapp: "WhatsApp / phone (optional)",
-    problem: "Business problem *",
-    problemHint: "What is difficult, slow, unclear, or repetitive today?",
-    source: "Current data source / system",
-    sourceHint: "Excel, Google Sheets, ERP, SQL database, website, PDFs, invoices...",
-    repetitive: "Repetitive manual process, if any",
-    repetitiveHint: "Example: invoice entry, copying reports, cleaning files, recurring exports...",
-    outcome: "Desired outcome *",
-    outcomeHint: "Dashboard, reporting system, automated workflow, cleaner database, or something else?",
-    budget: "Budget range",
-    submit: "Send Project Details",
-    submitting: "Sending...",
-    error: "The form could not be sent. Please try again.",
-    successTitle: "Project details received",
-    successDesc: "Thanks. I’ll review the context and reply using the contact details you provided.",
-    another: "Send another inquiry",
-    ranges: ["Not sure yet", "Under $500", "$500 - $1,500", "$1,500 - $5,000", "$5,000+"],
+    title: "Tell me about your project",
+    intro: "What would you like to understand from your data? If a report or a manual task takes too long, tell me how it works today.",
+    name: "Full name", email: "Email address", problem: "What do you need help with?",
+    example: "I combine stock reports by hand each week and need to see which items may run out.",
+    more: "Add project details (optional)", company: "Company or industry", phone: "Phone or WhatsApp",
+    source: "Where do you keep your data?", task: "Which tasks do you repeat manually?",
+    outcome: "What would you like me to deliver?", budget: "Estimated budget in USD",
+    note: "Web3Forms delivers your inquiry by email. Please leave out client details and invoice data.",
+    submit: "Send project details", submitting: "Sending…", empty: "Please enter more than spaces.",
+    invalid: "Enter a valid email address.", required: "This field is required.",
+    error: "Your inquiry couldn’t be sent. Your entries are still here. Try again or email me.",
+    unknown: "I couldn’t confirm delivery. Please check by email before sending again.",
+    sent: "Project details received", thankYou: "Thanks. I’ll review your request and reply by email.",
+    again: "Send another inquiry",
   },
   ar: {
-    title: "ابدأ مشروع",
-    desc: "اشرح لي المشكلة الحالية في الشغل والنتيجة التي تريد الوصول إليها من البيانات أو الأتمتة.",
-    identity: "بيانات التواصل",
-    project: "تفاصيل المشروع",
-    name: "الاسم بالكامل *",
-    email: "البريد الإلكتروني *",
-    company: "الشركة / المجال",
-    whatsapp: "واتساب / موبايل (اختياري)",
-    problem: "مشكلة العمل الحالية *",
-    problemHint: "ما الشيء البطيء أو غير الواضح أو المتكرر يدوياً حالياً؟",
-    source: "مصدر البيانات / النظام الحالي",
-    sourceHint: "Excel، Google Sheets، ERP، SQL، موقع، PDF، فواتير...",
-    repetitive: "العملية اليدوية المتكررة إن وجدت",
-    repetitiveHint: "مثال: إدخال فواتير، نسخ تقارير، تنظيف ملفات، تصدير بيانات متكرر...",
-    outcome: "النتيجة المطلوبة *",
-    outcomeHint: "Dashboard، نظام تقارير، Workflow آلي، قاعدة بيانات منظمة، أو غير ذلك؟",
-    budget: "الميزانية التقريبية",
-    submit: "إرسال تفاصيل المشروع",
-    submitting: "جاري الإرسال...",
-    error: "تعذر إرسال الطلب. حاول مرة أخرى.",
-    successTitle: "تم استلام تفاصيل المشروع",
-    successDesc: "شكراً. سأراجع التفاصيل وأتواصل معك من خلال بيانات التواصل التي أرسلتها.",
-    another: "إرسال طلب آخر",
-    ranges: ["لم أحدد بعد", "أقل من 500$", "500$ - 1,500$", "1,500$ - 5,000$", "أكثر من 5,000$"],
+    title: "حدّثني عن مشروعك",
+    intro: "ما الذي تريد فهمه من بياناتك؟ إذا كان إعداد تقرير أو إنجاز مهمة يدوية يستغرق وقتًا طويلًا، صف لي كيف تعمل اليوم.",
+    name: "الاسم الكامل", email: "البريد الإلكتروني", problem: "ما التحدي الذي تواجهه؟ وما النتيجة التي تحتاجها؟",
+    example: "أجمع تقارير المخزون يدويًا كل أسبوع وأحتاج إلى معرفة الأصناف المعرّضة للنفاد.",
+    more: "إضافة تفاصيل المشروع (اختياري)", company: "الشركة أو مجال العمل", phone: "رقم الهاتف أو واتساب",
+    source: "أين تحتفظ ببياناتك حاليًا؟", task: "ما المهام التي تكرّرها يدويًا؟",
+    outcome: "ما الذي تحتاج إلى استلامه؟", budget: "الميزانية التقديرية بالدولار الأمريكي",
+    note: "يصلني طلبك بالبريد عبر Web3Forms. تجنّب مشاركة بيانات العملاء أو الفواتير الفعلية.",
+    submit: "إرسال تفاصيل المشروع", submitting: "جارٍ الإرسال…", empty: "لا يمكن ترك الحقل فارغًا أو كتابة مسافات فقط.",
+    invalid: "أدخل بريدًا إلكترونيًا صحيحًا.", required: "هذا الحقل مطلوب.",
+    error: "تعذّر الإرسال. بياناتك ما زالت هنا. حاول مرة أخرى أو راسلني بالبريد.",
+    unknown: "تعذّر تأكيد وصول الطلب. تواصل معي بالبريد قبل إرساله مرة أخرى.",
+    sent: "وصل طلبك", thankYou: "شكرًا لك. سأراجع التفاصيل وأردّ عبر البريد الإلكتروني.",
+    again: "إرسال طلب آخر",
   },
 };
 
-type FormState = {
-  fullName: string;
-  email: string;
-  company: string;
-  whatsapp: string;
-  businessProblem: string;
-  dataSource: string;
-  repetitiveProcess: string;
-  desiredOutcome: string;
-  budget: string;
-};
+type Status = "idle" | "submitting" | "error" | "unknown" | "sent";
+type Issues = Record<string, "empty" | "invalid" | "required">;
 
-const initialForm: FormState = {
-  fullName: "",
-  email: "",
-  company: "",
-  whatsapp: "",
-  businessProblem: "",
-  dataSource: "",
-  repetitiveProcess: "",
-  desiredOutcome: "",
-  budget: "",
-};
-
-export default function IntakeForm() {
-  const WEB3FORMS_URL = "https://api.web3forms.com/submit";
-  const ACCESS_KEY = "a31ef162-aa1a-42fa-a588-65879fff4f18";
+export default function IntakeForm({ standalone = false }: { standalone?: boolean }) {
   const [lang, setLang] = useState<"en" | "ar">("en");
-  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
-  const [formData, setFormData] = useState<FormState>(initialForm);
-  const t = content[lang];
-  const isRTL = lang === "ar";
+  const [status, setStatus] = useState<Status>("idle");
+  const [issues, setIssues] = useState<Issues>({});
+  const confirmation = useRef<HTMLDivElement>(null);
+  const request = useRef<AbortController | null>(null);
+  const t = copy[lang];
+  const Title = standalone ? "h1" : "h2";
+  const pending = status === "submitting";
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+  useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => {
+    if (status === "sent") confirmation.current?.focus();
+  }, [status]);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (request.current) return;
+    const form = event.currentTarget;
+    const fields: Record<string, string> = {};
+    const errors: Issues = {};
+    for (const [key, entry] of new FormData(form)) {
+      const field = form.elements.namedItem(key) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+      fields[key] = String(entry).trim();
+      if (field.required && !fields[key]) errors[key] = entry ? "empty" : "required";
+      else if (!field.validity.valid) errors[key] = "invalid";
+    }
+    setIssues(errors);
+    const first = Object.keys(errors)[0];
+    if (first) {
+      setStatus("idle");
+      document.getElementById(first)?.focus();
+      return;
+    }
+
+    const controller = new AbortController();
+    request.current = controller;
+    const timer = window.setTimeout(() => controller.abort(), 15000);
     setStatus("submitting");
     try {
-      const response = await fetch(WEB3FORMS_URL, {
+      const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           access_key: ACCESS_KEY,
-          subject: `New Data & Automation Project Inquiry from ${formData.fullName}`,
-          from_name: formData.fullName,
+          subject: `Project inquiry from ${fields.fullName}`,
+          from_name: fields.fullName,
           languagePreference: lang === "en" ? "English" : "Arabic",
-          ...formData,
+          ...fields,
         }),
       });
-      if (!response.ok) throw new Error("Submission failed");
-      setStatus("success");
-    } catch (error) {
-      console.error("Submission Error:", error);
-      setStatus("error");
+      if (!response.ok) {
+        setStatus("error");
+        return;
+      }
+      const result = await response.json();
+      setStatus(result.success === true ? "sent" : "error");
+    } catch {
+      setStatus("unknown");
+    } finally {
+      window.clearTimeout(timer);
+      request.current = null;
     }
-  };
+  }
 
-  const resetForm = () => {
-    setFormData(initialForm);
-    setStatus("idle");
-  };
+  function requiredField(name: string) {
+    return {
+      id: name, name, required: true,
+      "aria-invalid": !!issues[name],
+      "aria-describedby": issues[name] ? name + "-error" : undefined,
+      onInput: () => {
+        if (issues[name]) setIssues(({ [name]: cleared, ...rest }) => rest);
+      },
+    };
+  }
+
+  function errorFor(name: string) {
+    return issues[name] && <span role="alert" id={name + "-error"} className="text-destructive">{t[issues[name]]}</span>;
+  }
 
   return (
-    <section id="contact" className="py-24 sm:py-28 bg-muted/25 border-t border-border/60 scroll-mt-20" dir={isRTL ? "rtl" : "ltr"}>
-      <div className="container max-w-5xl mx-auto px-4">
-        <div className="grid lg:grid-cols-[0.72fr_1.28fr] gap-8 lg:gap-12 items-start">
-          <motion.div initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-            <div className={`flex mb-6 ${isRTL ? "justify-start" : "justify-start"}`}>
-              <div className="inline-flex rounded-xl border border-border bg-card p-1">
-                <button type="button" onClick={() => setLang("en")} className={`px-3 py-1.5 rounded-lg text-sm font-semibold ${lang === "en" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>English</button>
-                <button type="button" onClick={() => setLang("ar")} className={`px-3 py-1.5 rounded-lg text-sm font-semibold ${lang === "ar" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>العربية</button>
-              </div>
-            </div>
-            <p className="text-sm font-semibold text-primary mb-3">{isRTL ? "تواصل" : "Project inquiry"}</p>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-5">{t.title}</h2>
-            <p className="text-lg text-muted-foreground leading-relaxed">{t.desc}</p>
-          </motion.div>
-
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm">
-            {status === "success" ? (
-              <div className="py-10 text-center">
-                <div className="mx-auto w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mb-5"><CheckCircle2 className="w-7 h-7 text-primary" /></div>
-                <h3 className="text-2xl font-bold mb-2">{t.successTitle}</h3>
-                <p className="text-muted-foreground max-w-lg mx-auto">{t.successDesc}</p>
-                <Button variant="outline" onClick={resetForm} className="mt-7 rounded-xl"><RotateCcw className="w-4 h-4 mr-2" />{t.another}</Button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-8">
-                <fieldset>
-                  <legend className="text-lg font-bold mb-5">{t.identity}</legend>
-                  <div className="grid sm:grid-cols-2 gap-5">
-                    <div className="space-y-2"><Label htmlFor="fullName">{t.name}</Label><Input id="fullName" name="fullName" value={formData.fullName} onChange={handleChange} required /></div>
-                    <div className="space-y-2"><Label htmlFor="email">{t.email}</Label><Input id="email" name="email" type="email" value={formData.email} onChange={handleChange} required /></div>
-                    <div className="space-y-2"><Label htmlFor="company">{t.company}</Label><Input id="company" name="company" value={formData.company} onChange={handleChange} /></div>
-                    <div className="space-y-2"><Label htmlFor="whatsapp">{t.whatsapp}</Label><Input id="whatsapp" name="whatsapp" type="tel" value={formData.whatsapp} onChange={handleChange} dir="ltr" /></div>
-                  </div>
-                </fieldset>
-
-                <fieldset className="border-t border-border pt-7">
-                  <legend className="text-lg font-bold mb-5">{t.project}</legend>
-                  <div className="space-y-5">
-                    <div className="space-y-2"><Label htmlFor="businessProblem">{t.problem}</Label><Textarea id="businessProblem" name="businessProblem" rows={3} value={formData.businessProblem} onChange={handleChange} placeholder={t.problemHint} required /></div>
-                    <div className="space-y-2"><Label htmlFor="dataSource">{t.source}</Label><Input id="dataSource" name="dataSource" value={formData.dataSource} onChange={handleChange} placeholder={t.sourceHint} /></div>
-                    <div className="space-y-2"><Label htmlFor="repetitiveProcess">{t.repetitive}</Label><Textarea id="repetitiveProcess" name="repetitiveProcess" rows={2} value={formData.repetitiveProcess} onChange={handleChange} placeholder={t.repetitiveHint} /></div>
-                    <div className="space-y-2"><Label htmlFor="desiredOutcome">{t.outcome}</Label><Textarea id="desiredOutcome" name="desiredOutcome" rows={3} value={formData.desiredOutcome} onChange={handleChange} placeholder={t.outcomeHint} required /></div>
-                    <div className="space-y-2 max-w-sm"><Label htmlFor="budget">{t.budget}</Label><select id="budget" name="budget" value={formData.budget} onChange={handleChange} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"><option value="">—</option>{t.ranges.map((range) => <option key={range} value={range}>{range}</option>)}</select></div>
-                  </div>
-                </fieldset>
-
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-border pt-6">
-                  {status === "error" ? <p className="text-sm font-medium text-destructive">{t.error}</p> : <span />}
-                  <Button type="submit" disabled={status === "submitting"} className="rounded-xl sm:min-w-44">
-                    {status === "submitting" ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{t.submitting}</> : <><Send className="w-4 h-4 mr-2" />{t.submit}</>}
-                  </Button>
-                </div>
-              </form>
-            )}
-          </motion.div>
+    <section id="contact" tabIndex={-1} dir={lang === "ar" ? "rtl" : "ltr"} lang={lang} className="section-spacing bg-secondary/60">
+      <div className="wrap grid items-start gap-9 lg:grid-cols-[2fr_3fr] lg:gap-20">
+        <div>
+          <div className="mb-6 inline-flex rounded-full border border-border bg-card p-1" dir="ltr">
+            {(["en", "ar"] as const).map((code) => (
+              <button key={code} type="button" lang={code} aria-pressed={lang === code} disabled={pending}
+                onClick={() => setLang(code)}
+                className="min-h-11 rounded-full px-4 text-sm font-semibold text-muted-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground">
+                {code === "ar" ? "العربية" : "English"}
+              </button>
+            ))}
+          </div>
+          <Title className="section-title">{t.title}</Title>
+          <p className="mt-4 max-w-md leading-relaxed text-muted-foreground">{t.intro}</p>
+          <a className="mt-4 inline-flex min-h-11 max-w-full items-center gap-2 text-sm font-semibold text-primary hover:underline"
+            dir="ltr" href="mailto:mostafaelramady516@gmail.com"><Mail size={17} />mostafaelramady516@gmail.com</a>
         </div>
+
+        {status === "sent" ? (
+          <div ref={confirmation} tabIndex={-1} role="status" className="py-10">
+            <CheckCircle2 className="mb-4 size-9 text-primary" />
+            <p className="text-2xl font-bold">{t.sent}</p>
+            <p className="my-4">{t.thankYou}</p>
+            <button className="action" onClick={() => {
+              setStatus("idle");
+              requestAnimationFrame(() => document.getElementById("fullName")?.focus());
+            }}>{t.again}</button>
+          </div>
+        ) : (
+          <form noValidate onSubmit={submit} className="inquiry min-w-0" aria-busy={pending}>
+            <fieldset disabled={pending} className="grid min-w-0 gap-5">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <label>{t.name}<input {...requiredField("fullName")} dir="auto" maxLength={100} autoComplete="name" />{errorFor("fullName")}</label>
+                <label>{t.email}<input {...requiredField("email")} type="email" dir="ltr" maxLength={254} autoComplete="email" />{errorFor("email")}</label>
+              </div>
+              <label>{t.problem}
+                <textarea {...requiredField("businessProblem")} dir="auto" rows={4} maxLength={2000} placeholder={t.example} />
+                {errorFor("businessProblem")}
+              </label>
+              <details className="group border-y border-border">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-primary">
+                  {t.more}<ChevronDown className="size-5 group-open:rotate-180" />
+                </summary>
+                <div className="grid gap-5 pb-6">
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <label>{t.company}<input id="company" name="company" maxLength={150} autoComplete="organization" dir="auto" /></label>
+                    <label>{t.phone}<input id="whatsapp" name="whatsapp" type="tel" maxLength={40} autoComplete="tel" dir="ltr" /></label>
+                  </div>
+                  <label>{t.source}<input id="dataSource" name="dataSource" maxLength={250} dir="auto" /></label>
+                  <label>{t.task}<textarea id="repetitiveProcess" name="repetitiveProcess" maxLength={1000} rows={2} dir="auto" /></label>
+                  <label>{t.outcome}<textarea id="desiredOutcome" name="desiredOutcome" maxLength={1000} rows={2} dir="auto" /></label>
+                  <label>{t.budget}
+                    <select id="budget" name="budget">
+                      <option value="">—</option>
+                      {budgets.map((range) => <option key={range.value} value={range.value}>{range[lang]}</option>)}
+                    </select>
+                  </label>
+                </div>
+              </details>
+              <p className="text-sm leading-relaxed text-muted-foreground">{t.note}</p>
+              {(status === "error" || status === "unknown") && (
+                <p role="alert" className="text-sm font-medium text-destructive">
+                  {t[status]} <a className="underline" href="mailto:mostafaelramady516@gmail.com" dir="ltr">mostafaelramady516@gmail.com</a>
+                </p>
+              )}
+              <button type="submit" className="action inline-flex justify-self-start" disabled={pending}>
+                {pending ? <Loader2 className="animate-spin" /> : <Send />}{pending ? t.submitting : t.submit}
+              </button>
+            </fieldset>
+          </form>
+        )}
       </div>
     </section>
   );
