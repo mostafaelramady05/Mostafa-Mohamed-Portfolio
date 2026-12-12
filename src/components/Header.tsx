@@ -53,7 +53,7 @@ export default function Header() {
 
   const links = sections.map(({ name, href }) => (
     <Link key={href} to={href} aria-current={href === "/" + hash ? "location" : undefined}
-      className="block px-4 py-3 text-sm font-semibold text-muted-foreground hover:text-primary aria-[current]:text-primary">
+      className="block px-4 py-3 text-sm font-medium text-muted-foreground hover:text-primary aria-[current]:text-primary">
       {name}
     </Link>
   ));
@@ -61,7 +61,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-border/75 bg-background">
       <div className="wrap flex h-[4.5rem] items-center justify-between gap-2">
-        <Link to="/" className="inline-flex items-center gap-2.5 text-lg font-extrabold tracking-tight" aria-label="Mostafa Elramady home">
+        <Link to="/" className="inline-flex items-center gap-2.5 text-lg font-semibold tracking-tight" aria-label="Mostafa Elramady home">
           <span aria-hidden="true" className="brand-mark"><i /><i /><i /></span>
           <span>Mostafa<span className="hidden min-[380px]:inline"> Elramady</span></span>
         </Link>

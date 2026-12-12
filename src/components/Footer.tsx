@@ -5,7 +5,7 @@ export default function Footer() {
   return (
     <footer className="border-t border-border">
       <div className="wrap flex flex-wrap items-center justify-between gap-4 py-8">
-        <Link to="/" className="font-bold">© {new Date().getFullYear()} Mostafa Elramady</Link>
+        <Link to="/" className="font-semibold">© {new Date().getFullYear()} Mostafa Elramady</Link>
         <div className="flex flex-wrap items-center gap-1">
           <a href="mailto:mostafaelramady516@gmail.com" className="text-link me-2 text-sm" dir="ltr">
             <Mail /> mostafaelramady516@gmail.com

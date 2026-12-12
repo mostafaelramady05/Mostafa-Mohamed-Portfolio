@@ -13,6 +13,7 @@ export type Project = {
   category: "Business Intelligence" | "Automation" | "Data Workflow" | "Analytics";
   badge: ProjectBadge;
   featured: boolean;
+  displayOrder?: number;
   summary: string;
   problem: string;
   businessContext: string;
@@ -32,7 +33,8 @@ export const projects: Project[] = [
     "category": "Business Intelligence",
     "badge": "Client project",
     "featured": true,
-    "summary": "See which raw materials could hold up a production plan before placing an order.",
+    "displayOrder": 2,
+    "summary": "I linked production plans to bills of materials so planners can spot shortages without counting shared stock twice.",
     "problem": "A raw material can appear in several finished products. Simply joining production plans to inventory can count the same stock more than once.",
     "businessContext": "For Fortune Capital, I connected production plans, actual output, inventory and bills of materials in Power BI.",
     "built": [
@@ -89,7 +91,8 @@ export const projects: Project[] = [
     "category": "Analytics",
     "badge": "Client project",
     "featured": true,
-    "summary": "Find slow-moving items and look up the quantity and value of stock on hand.",
+    "displayOrder": 1,
+    "summary": "The report flags 191 slow-moving items and lets buyers check stock levels and value before reordering.",
     "problem": "A stock balance alone cannot tell a buyer when an item last moved or whether another order makes sense.",
     "businessContext": "For a second Fortune Capital project, I built two report pages to connect movement history with current balances.",
     "built": [
@@ -143,7 +146,8 @@ export const projects: Project[] = [
     "category": "Analytics",
     "badge": "Client project",
     "featured": true,
-    "summary": "Compare attendance, revenue and expenses for a childcare center in Jeddah.",
+    "displayOrder": 3,
+    "summary": "I brought attendance, revenue and expenses together for a childcare center in Jeddah to compare daily demand and monthly profit.",
     "problem": "Which days bring in the most revenue, and how does attendance change across the year?",
     "businessContext": "I built this freelance Power BI report for a childcare center in Jeddah, Saudi Arabia, using data from Daftra and Excel.",
     "built": [
@@ -549,6 +553,8 @@ export const projects: Project[] = [
   }
 ];
 
-export const featuredProjects = projects.filter((project) => project.featured);
+export const featuredProjects = projects
+  .filter((project) => project.featured)
+  .sort((a, b) => (a.displayOrder ?? Infinity) - (b.displayOrder ?? Infinity));
 export const moreProjects = projects.filter((project) => !project.featured);
 export const getProjectBySlug = (slug?: string) => projects.find((project) => project.slug === slug);

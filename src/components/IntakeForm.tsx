@@ -133,11 +133,11 @@ export default function IntakeForm({ standalone = false }: { standalone?: boolea
     <section id="contact" tabIndex={-1} dir={lang === "ar" ? "rtl" : "ltr"} lang={lang} className="section-spacing bg-secondary/60">
       <div className="wrap grid items-start gap-9 lg:grid-cols-[2fr_3fr] lg:gap-20">
         <div>
-          <div className="mb-6 inline-flex rounded-full border border-border bg-card p-1" dir="ltr">
+          <div className="mb-6 inline-flex rounded-md border border-border bg-card p-1" dir="ltr">
             {(["en", "ar"] as const).map((code) => (
               <button key={code} type="button" lang={code} aria-pressed={lang === code} disabled={pending}
                 onClick={() => setLang(code)}
-                className="min-h-11 rounded-full px-4 text-sm font-semibold text-muted-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground">
+                className="min-h-11 rounded-md px-4 text-sm font-semibold text-muted-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground">
                 {code === "ar" ? "العربية" : "English"}
               </button>
             ))}

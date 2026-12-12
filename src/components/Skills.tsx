@@ -23,7 +23,7 @@ export default function Skills() {
             <Link key={slug} to={`/projects/${slug}`}
               className="group flex items-center justify-between gap-4 border-b border-border py-5 first:pt-0 last:border-none last:pb-0">
               <div>
-                <h3 className="text-lg font-bold group-hover:text-primary">{title}</h3>
+                <h3 className="text-lg font-semibold group-hover:text-primary">{title}</h3>
                 <p className="mt-1 text-muted-foreground">{evidence}</p>
               </div>
               <ArrowUpRight className="size-5 shrink-0 text-primary" />

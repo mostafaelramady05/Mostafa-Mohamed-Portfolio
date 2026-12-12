@@ -1,22 +1,25 @@
 import { ArrowDown, ArrowUpRight, ExternalLink, Github } from "lucide-react";
 import { Link } from "react-router-dom";
 import { featuredProjects, moreProjects, getProjectBySlug, type Project } from "@/data/projects";
-import ProjectPreview from "./ProjectPreview";
+import ReportImage from "./ReportImage";
 import WorkflowShowcase from "./WorkflowShowcase";
 
-function ClientProject({ project }: { project: Project }) {
+function ClientProject({ project, number }: { project: Project; number: number }) {
   const dashboard = project.links?.find((link) => link.type === "live");
   const path = "/projects/" + project.slug;
+  const cover = project.images?.[0];
   return (
-    <article id={project.slug} tabIndex={-1} className="relative flex min-w-0 flex-col sm:max-lg:grid sm:max-lg:grid-cols-2 sm:max-lg:items-center sm:max-lg:gap-x-6">
-      <div className="project-cover sm:max-lg:row-span-3">
-        <ProjectPreview slug={project.slug} />
+    <article id={project.slug} tabIndex={-1} className="case-row">
+      <div className="case-copy">
+        <p className="eyebrow">{String(number).padStart(2, "0")} <span>/</span> {project.category}</p>
+        <h3><Link to={path} className="hover:text-primary">{project.title}</Link></h3>
+        <p className="leading-relaxed text-muted-foreground">{project.summary}</p>
+        <p className="case-tools">{project.tools.join(" · ")}</p>
       </div>
-      <h3 className="mt-5 text-xl font-bold tracking-tight sm:max-lg:mt-0">{project.title}</h3>
-      <p className="mb-4 mt-2 leading-relaxed text-muted-foreground">{project.summary}</p>
-      <div className="mt-auto flex flex-wrap items-center gap-x-6 text-sm font-semibold">
-        <Link to={path} className="text-link case-link after:absolute after:inset-0" aria-label={`Read case study for ${project.title}`}>Read case study <ArrowUpRight /></Link>
-        {dashboard && <a href={dashboard.url} className="text-link relative text-muted-foreground" target="_blank" rel="noreferrer"
+      {cover && <ReportImage image={cover} title={project.title} />}
+      <div className="case-links">
+        <Link to={path} className="text-link" aria-label={`Read case study for ${project.title}`}>Read case study <ArrowUpRight /></Link>
+        {dashboard && <a href={dashboard.url} className="text-link text-muted-foreground" target="_blank" rel="noreferrer"
           aria-label={`Open in Power BI — ${project.title}`}>Open in Power BI <ExternalLink /></a>}
       </div>
     </article>
@@ -29,17 +32,18 @@ const personal = moreProjects.filter((project) => project !== invoice);
 
 export default function Projects() {
   return (
-    <section id="projects" tabIndex={-1} className="wrap border-t border-border py-10">
-      <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="section-title">Client work</h2>
+    <section id="projects" tabIndex={-1} className="wrap border-t border-border pb-14 pt-9 sm:pt-12">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="section-title">Selected client work</h2>
         <Link to="/#additional-work" className="text-link">Personal projects <ArrowDown /></Link>
       </div>
-      <div className="grid gap-x-6 gap-y-10 lg:grid-cols-3">
-        {featuredProjects.map((project) => <ClientProject project={project} key={project.slug} />)}
-      </div>
-      <article id={invoice.slug} tabIndex={-1} className="section-spacing grid items-center gap-8 lg:grid-cols-[4fr_5fr] lg:gap-20">
+      {featuredProjects.map((project, index) => (
+        <ClientProject project={project} number={index + 1} key={project.slug} />
+      ))}
+      <article id={invoice.slug} tabIndex={-1} className="border-t border-border py-14 grid items-center gap-8 lg:grid-cols-[4fr_5fr] lg:gap-20">
         <div>
-          <h2 id="process-heading" className="section-title">Invoice checks before posting to Daftra</h2>
+          <p className="eyebrow mb-5">{String(featuredProjects.length + 1).padStart(2, "0")} <span>/</span> Automation</p>
+          <h3 id="process-heading" className="case-heading">Invoice checks before posting to Daftra</h3>
           <p className="mt-5 leading-relaxed text-muted-foreground">
             I use n8n to read purchase invoices and check the buyer, supplier and invoice number.
             If the supplier match is uncertain, the document waits for a person to review it.
@@ -62,7 +66,7 @@ export default function Projects() {
             <article id={project.slug} tabIndex={-1} key={project.slug} className="border-t border-border">
               <Link className="group flex items-center justify-between gap-3 py-6" to={`/projects/${project.slug}`}>
                 <div>
-                  <h3 className="text-lg font-bold group-hover:text-primary">{project.shortTitle}</h3>
+                  <h3 className="text-lg font-semibold group-hover:text-primary">{project.shortTitle}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{project.summary}</p>
                 </div>
                 <ArrowUpRight className="size-5 shrink-0 text-primary" />

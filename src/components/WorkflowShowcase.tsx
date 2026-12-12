@@ -38,7 +38,7 @@ export default function WorkflowShowcase({ href }: { href?: string }) {
   const [active, setActive] = useState(0);
   const current = workflowStages[active];
   return (
-    <div className="min-w-0 rounded-2xl bg-[#102f28] px-3 py-6 text-white min-[375px]:px-5 sm:p-8">
+    <div className="min-w-0 rounded-lg bg-[#102e2a] px-3 py-6 text-white min-[375px]:px-5 sm:p-8">
       <div className="mb-6 flex items-center justify-between gap-2 text-sm font-semibold">
         <span>n8n to Daftra</span>
         <span className="text-emerald-200">Step {active + 1} of {workflowStages.length}</span>
@@ -54,7 +54,7 @@ export default function WorkflowShowcase({ href }: { href?: string }) {
             onClick={() => setActive(index)}
             className="group relative flex flex-col items-center gap-2 rounded-lg text-xs font-medium outline-emerald-200 hover:text-emerald-200 aria-pressed:text-emerald-200 sm:text-sm"
           >
-            <span className="flex size-11 items-center justify-center rounded-full border border-white/30 bg-[#183e34] transition-colors group-hover:border-emerald-200 group-aria-pressed:bg-emerald-200 group-aria-pressed:text-emerald-950 sm:size-12">
+            <span className="flex size-11 items-center justify-center rounded-md border border-white/30 bg-[#183e34] transition-colors group-hover:border-emerald-200 group-aria-pressed:bg-emerald-200 group-aria-pressed:text-emerald-950 sm:size-12">
               <Icon aria-hidden="true" className="size-5" />
             </span>
             {label}
@@ -63,7 +63,7 @@ export default function WorkflowShowcase({ href }: { href?: string }) {
       </div>
       <div id="workflow-stage-detail" aria-live="polite" aria-atomic="true"
         className="mt-6 min-h-40 border-t border-white/20 pt-5 sm:min-h-32">
-        <p className="mb-2 text-lg font-bold">{current.title}</p>
+        <p className="mb-2 text-lg font-semibold">{current.title}</p>
         <p className="text-sm leading-relaxed text-white/85">{current.description}</p>
       </div>
       {href && (
