@@ -1,4 +1,4 @@
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from "react-router-dom";
 import Index from "./pages/Index";
 import Intake from "./pages/Intake";
@@ -11,6 +11,7 @@ const positions = new Map<string, number>();
 function PageNavigation() {
   const { pathname, hash, key } = useLocation();
   const navigation = useNavigationType();
+  const previousPath = useRef(pathname);
 
   useLayoutEffect(() => {
     const meta = pageMeta(pathname);
@@ -22,13 +23,17 @@ function PageNavigation() {
 
     const target = document.getElementById(hash.slice(1));
     const previous = navigation === "POP" ? positions.get(key) : undefined;
+    const withinPage = previousPath.current === pathname && navigation !== "POP";
+    const behavior = withinPage && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "smooth" : "instant";
+    previousPath.current = pathname;
     if (previous !== undefined) {
       window.scrollTo({ top: previous, behavior: "instant" });
     } else if (target) {
       target.focus({ preventScroll: true });
-      target.scrollIntoView({ block: "start", behavior: "instant" });
+      target.scrollIntoView({ block: "start", behavior });
     } else {
-      window.scrollTo({ top: 0, behavior: "instant" });
+      window.scrollTo({ top: 0, behavior });
       document.getElementById("main")?.focus({ preventScroll: true });
     }
 

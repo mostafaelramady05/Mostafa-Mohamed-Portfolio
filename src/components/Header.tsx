@@ -1,20 +1,55 @@
-import { useEffect, useRef, useState } from "react";
+import "./Header.css";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 
 const sections = [
-  { name: "Work", href: "/#projects" },
-  { name: "Skills", href: "/#skills" },
-  { name: "About", href: "/#about" },
-  { name: "Contact", href: "/#contact" },
+  { name: "Home", id: "hero" },
+  { name: "Work", id: "projects" },
+  { name: "Skills", id: "skills" },
+  { name: "About", id: "about" },
+  { name: "Contact", id: "contact" },
 ];
+
+function useCurrentSection(pathname: string) {
+  const [current, setCurrent] = useState("hero");
+  const [compact, setCompact] = useState(false);
+
+  useLayoutEffect(() => {
+    const targets = sections.map(({ id }) => document.getElementById(id));
+    function update() {
+      setCompact(window.scrollY > 40);
+      if (pathname !== "/") {
+        setCurrent(pathname === "/intake" ? "contact" : "projects");
+        return;
+      }
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      const threshold = Math.max(108, window.innerHeight * 0.28);
+      let active = "hero";
+      for (const target of targets) {
+        if (target && target.getBoundingClientRect().top <= threshold) active = target.id;
+      }
+      setCurrent(atEnd ? "contact" : active);
+    }
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [pathname]);
+
+  return { current, compact };
+}
 
 export default function Header() {
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLElement>(null);
-  const { hash, key } = useLocation();
+  const { pathname, key } = useLocation();
+  const { current, compact } = useCurrentSection(pathname);
 
   useEffect(() => setOpen(false), [key]);
 
@@ -30,10 +65,14 @@ export default function Header() {
         trigger.current?.focus();
       }
     }
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const close = () => setOpen(false);
+    desktop.addEventListener("change", close);
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", closeOutside);
     document.addEventListener("focusin", closeOutside);
     return () => {
+      desktop.removeEventListener("change", close);
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", closeOutside);
       document.removeEventListener("focusin", closeOutside);
@@ -51,23 +90,25 @@ export default function Header() {
     }
   }
 
-  const links = sections.map(({ name, href }) => (
-    <Link key={href} to={href} aria-current={href === "/" + hash ? "location" : undefined}
-      className="block px-4 py-3 text-sm font-medium text-muted-foreground hover:text-primary aria-[current]:text-primary">
+  const links = sections.map(({ name, id }) => (
+    <Link key={id} to={id === "hero" ? "/" : "/#" + id} aria-current={current === id ? "location" : undefined}>
       {name}
     </Link>
   ));
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/75 bg-background">
-      <div className="wrap flex h-[4.5rem] items-center justify-between gap-2">
-        <Link to="/" className="inline-flex items-center gap-2.5 text-lg font-semibold tracking-tight" aria-label="Mostafa Elramady home">
+    <header className="site-header" data-compact={compact}>
+      <div className="nav-shell glass">
+        <Link to="/" className="brand" aria-label="Mostafa Elramady home">
           <span aria-hidden="true" className="brand-mark"><i /><i /><i /></span>
-          <span>Mostafa<span className="hidden min-[380px]:inline"> Elramady</span></span>
+          Mostafa Elramady
         </Link>
-        <nav aria-label="Main" className="hidden items-center lg:flex">{links}</nav>
+        <nav aria-label="Main" className="nav-sections"
+          style={{ "--selected": sections.findIndex(({ id }) => current === id) } as CSSProperties}>
+          {links}
+        </nav>
         <div className="flex items-center gap-1 sm:gap-3">
-          <button onClick={switchTheme} className="icon-link" aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}>
+          <button onClick={switchTheme} className="icon-link theme-toggle" aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}>
             {dark ? <Sun /> : <Moon />}
           </button>
           <Link className="action hidden sm:inline-flex" to="/#contact">
@@ -79,8 +120,7 @@ export default function Header() {
           </button>
         </div>
       </div>
-      <nav id="mobile-links" ref={menu} hidden={!open} aria-label="Mobile"
-        className="absolute inset-x-0 top-full border-b border-border bg-background px-2 pb-3 shadow-lg lg:hidden">
+      <nav id="mobile-links" ref={menu} hidden={!open} aria-label="Mobile" className="mobile-links glass">
         {links}
       </nav>
     </header>

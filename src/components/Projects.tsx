@@ -4,19 +4,17 @@ import { featuredProjects, moreProjects, getProjectBySlug, type Project } from "
 import ReportImage from "./ReportImage";
 import WorkflowShowcase from "./WorkflowShowcase";
 
-function ClientProject({ project, number }: { project: Project; number: number }) {
+function ClientProject({ project }: { project: Project }) {
   const dashboard = project.links?.find((link) => link.type === "live");
   const path = "/projects/" + project.slug;
   const cover = project.images?.[0];
   return (
-    <article id={project.slug} tabIndex={-1} className="case-row">
+    <article id={project.slug} tabIndex={-1} className="client-case">
+      {cover && <ReportImage image={cover} title={project.title} />}
       <div className="case-copy">
-        <p className="eyebrow">{String(number).padStart(2, "0")} <span>/</span> {project.category}</p>
         <h3><Link to={path} className="hover:text-primary">{project.title}</Link></h3>
         <p className="leading-relaxed text-muted-foreground">{project.summary}</p>
-        <p className="case-tools">{project.tools.join(" · ")}</p>
       </div>
-      {cover && <ReportImage image={cover} title={project.title} />}
       <div className="case-links">
         <Link to={path} className="text-link" aria-label={`Read case study for ${project.title}`}>Read case study <ArrowUpRight /></Link>
         {dashboard && <a href={dashboard.url} className="text-link text-muted-foreground" target="_blank" rel="noreferrer"
@@ -32,17 +30,17 @@ const personal = moreProjects.filter((project) => project !== invoice);
 
 export default function Projects() {
   return (
-    <section id="projects" tabIndex={-1} className="wrap border-t border-border pb-14 pt-9 sm:pt-12">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="section-title">Selected client work</h2>
+    <section id="projects" tabIndex={-1} className="wrap pb-14 pt-5 sm:pt-8">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="section-title">Client work</h2>
         <Link to="/#additional-work" className="text-link">Personal projects <ArrowDown /></Link>
       </div>
-      {featuredProjects.map((project, index) => (
-        <ClientProject project={project} number={index + 1} key={project.slug} />
-      ))}
+      <div className="client-work">
+        {featuredProjects.map(project => <ClientProject project={project} key={project.slug} />)}
+      </div>
       <article id={invoice.slug} tabIndex={-1} className="border-t border-border py-14 grid items-center gap-8 lg:grid-cols-[4fr_5fr] lg:gap-20">
         <div>
-          <p className="eyebrow mb-5">{String(featuredProjects.length + 1).padStart(2, "0")} <span>/</span> Automation</p>
+          <p className="mb-4 text-sm font-semibold text-primary">Accounting automation</p>
           <h3 id="process-heading" className="case-heading">Invoice checks before posting to Daftra</h3>
           <p className="mt-5 leading-relaxed text-muted-foreground">
             I use n8n to read purchase invoices and check the buyer, supplier and invoice number.

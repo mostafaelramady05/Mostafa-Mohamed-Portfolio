@@ -5,7 +5,7 @@ const origin = "https://mostafa-mohamed-portfolio-one.vercel.app";
 export const portrait = {
   src: "/mostafa-960.webp",
   srcSet: "/mostafa-480.webp 480w, /mostafa-960.webp 960w",
-  sizes: "(max-width: 760px) 26vw, (max-width: 1160px) 33vw, 372px",
+  sizes: "(max-width: 760px) min(56vw, 240px), min(33vw, 392px)",
 };
 
 const covers: Record<string, string> = {
