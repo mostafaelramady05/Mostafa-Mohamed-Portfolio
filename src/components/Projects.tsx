@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight, ExternalLink, Github } from "lucide-react";
+import { ArrowDown, ArrowUpRight, ExternalLink, Github, Linkedin } from "lucide-react";
 import { Link } from "react-router-dom";
 import { featuredProjects, moreProjects, getProjectBySlug, type Project } from "@/data/projects";
 import ReportImage from "./ReportImage";
@@ -27,6 +27,7 @@ function ClientProject({ project }: { project: Project }) {
 const invoice = getProjectBySlug("purchase-invoice-automation")!;
 const reports = getProjectBySlug("html-to-sql-automation")!;
 const workflowUrl = invoice.links?.find((link) => link.type === "live")?.url;
+const reportMap = reports.links?.find((link) => link.type === "live")?.url;
 const personal = moreProjects.filter((project) => project.badge === "Personal project");
 const workflowLayout = "border-t border-border py-14 grid items-center gap-8 lg:grid-cols-[4fr_5fr] lg:gap-20";
 
@@ -50,9 +51,9 @@ export default function Projects() {
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
             <Link className="action inline-flex" aria-label="Read case study on purchase invoice automation" to={`/projects/${invoice.slug}`}>Read case study <ArrowUpRight /></Link>
-            {invoice.links?.filter((link) => link.type === "github").map((link) => (
+            {invoice.links?.filter((link) => link.type !== "live").map((link) => (
               <a key={link.url} className="text-link" href={link.url} target="_blank" rel="noreferrer">
-                <Github /> {link.label}
+                {link.type === "linkedin" ? <Linkedin /> : <Github />} {link.label}
               </a>
             ))}
           </div>
@@ -70,7 +71,7 @@ export default function Projects() {
           <Link className="action mt-6 inline-flex" aria-label="Read case study on From HTML to SQL"
             to={`/projects/${reports.slug}`}>Read case study <ArrowUpRight /></Link>
         </div>
-        <WorkflowShowcase kind="reports" />
+        <WorkflowShowcase kind="reports" href={reportMap} />
       </article>
       <section id="additional-work" tabIndex={-1} className="border-t border-border pt-12 sm:pt-16">
         <h2 className="section-title mb-7">Personal projects</h2>

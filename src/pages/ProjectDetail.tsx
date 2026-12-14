@@ -33,9 +33,6 @@ export default function ProjectDetail() {
             <h1 className="text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl xl:text-6xl">{project.title}</h1>
             <p className="mt-5 text-lg leading-relaxed text-muted-foreground">{project.summary}</p>
             <p className="mt-4 text-sm font-medium leading-relaxed">{project.tools.join(" · ")}</p>
-            {isReports && (
-              <Link to="#examples" className="action mt-6 inline-flex">Compare the reports <ArrowDown /></Link>
-            )}
             {project.links?.length && (
               <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
                 {project.links.map(({ type, label, url }) => {
@@ -47,6 +44,9 @@ export default function ProjectDetail() {
                     </a>
                   );
                 })}
+                {isReports && (
+                  <Link to="#examples" className="text-link">Compare the reports <ArrowDown /></Link>
+                )}
               </div>
             )}
           </div>

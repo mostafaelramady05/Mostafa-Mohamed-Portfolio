@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "node:path";
 import { readFile } from "node:fs";
 import { componentTagger } from "lovable-tagger";
-import { projects } from "./src/data/projects";
+import { projects, reportMapPath } from "./src/data/projects";
 import { pageMeta, portrait } from "./src/data/metadata";
 
 function withMetadata(html: string, route: string) {
@@ -22,7 +22,7 @@ function withMetadata(html: string, route: string) {
 
 // Social crawlers need the correct head before the client router runs.
 function routePages(): Plugin {
-  const routes = ["/intake", ...projects.map(({ slug }) => "/projects/" + slug)];
+  const routes = ["/intake", reportMapPath, ...projects.map(({ slug }) => "/projects/" + slug)];
   return {
     name: "portfolio-pages",
     enforce: "post",

@@ -1,4 +1,4 @@
-import { getProjectBySlug } from "./projects";
+import { getProjectBySlug, reportMapPath } from "./projects";
 
 const origin = "https://mostafa-mohamed-portfolio-one.vercel.app";
 
@@ -15,12 +15,16 @@ const covers: Record<string, string> = {
 
 export function pageMeta(pathname: string) {
   const path = pathname.replace(/\/$/, "") || "/";
-  const slug = path.match(/^\/projects\/([^/]+)$/)?.[1];
+  const isMap = path === reportMapPath;
+  const slug = isMap ? "html-to-sql-automation" : path.match(/^\/projects\/([^/]+)$/)?.[1];
   const project = getProjectBySlug(slug);
   const missing = !project && path !== "/" && path !== "/intake";
   let title = "Mostafa Elramady | Data Analyst & Accountant";
   let description = "General accountant serving Saudi businesses and freelance data analyst. Explore four client dashboards, invoice checks in Daftra and HTML report automation with SQL Server.";
-  if (project) {
+  if (isMap) {
+    title = "From HTML to SQL · Interactive n8n workflow | Mostafa Elramady";
+    description = "Explore 21 nodes across six report types, from a new HTML file in Google Drive to a batch insert in Microsoft SQL Server.";
+  } else if (project) {
     title = project.title + " | Mostafa Elramady";
     description = project.summary;
   } else if (path === "/intake") {

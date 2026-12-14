@@ -25,6 +25,8 @@ export type Project = {
   links?: ProjectLink[];
 };
 
+export const reportMapPath = "/workflows/html-to-sql";
+
 export const projects: Project[] = [
   {
     "slug": "manufacturing-mrp-inventory",
@@ -251,6 +253,11 @@ export const projects: Project[] = [
         "type": "live"
       },
       {
+        "label": "Read the LinkedIn post",
+        "url": "https://lnkd.in/p/eu-U3bDK",
+        "type": "linkedin"
+      },
+      {
         "label": "View on GitHub",
         "url": "https://github.com/mostafaelramady05/AI-Assisted-Purchase-Invoice-Automation",
         "type": "github"
@@ -285,7 +292,14 @@ export const projects: Project[] = [
       "SQL Server"
     ],
     "tools": ["n8n", "Google Drive", "JavaScript", "Microsoft SQL Server"],
-    "value": "I can now group purchases by order, compare stock across sizes and include negative sales lines in a net sales total without reopening the HTML reports."
+    "value": "I can now group purchases by order, compare stock across sizes and include negative sales lines in a net sales total without reopening the HTML reports.",
+    "links": [
+      {
+        "label": "Explore the workflow map",
+        "url": reportMapPath,
+        "type": "live"
+      }
+    ]
   },
   {
     "slug": "pnl-analyzer",

@@ -67,7 +67,7 @@ const reportStages = [
   },
 ];
 
-type WorkflowProps = { kind: "invoice"; href?: string } | { kind: "reports"; href?: never };
+type WorkflowProps = { kind: "invoice" | "reports"; href?: string };
 
 export default function WorkflowShowcase({ kind, href }: WorkflowProps) {
   const detailId = useId();

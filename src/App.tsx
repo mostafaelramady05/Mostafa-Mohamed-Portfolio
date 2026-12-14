@@ -1,10 +1,13 @@
-import { useLayoutEffect, useRef } from "react";
+import { lazy, Suspense, useLayoutEffect, useRef } from "react";
 import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from "react-router-dom";
 import Index from "./pages/Index";
 import Intake from "./pages/Intake";
 import ProjectDetail from "./pages/ProjectDetail";
 import NotFound from "./pages/NotFound";
 import { pageMeta } from "./data/metadata";
+import { reportMapPath } from "./data/projects";
+
+const ReportWorkflow = lazy(() => import("./pages/ReportWorkflow"));
 
 const positions = new Map<string, number>();
 
@@ -53,6 +56,11 @@ const App = () => (
       <Route path="/" element={<Index />} />
       <Route path="/intake" element={<Intake />} />
       <Route path="/projects/:slug" element={<ProjectDetail />} />
+      <Route path={reportMapPath} element={
+        <Suspense fallback={<p className="p-6" role="status">Loading workflow…</p>}>
+          <ReportWorkflow />
+        </Suspense>
+      } />
       <Route path="*" element={<NotFound />} />
     </Routes>
   </BrowserRouter>

@@ -10,7 +10,7 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
+  :root, .report-map.light {
     --background: 168 26% 99%;
     --ease-out: cubic-bezier(.2, .8, .25, 1);
     --glass-shadow: inset 0 1px 0 rgb(255 255 255 / .75), 0 5px 28px rgb(22 62 70 / .075), 0 1px 4px rgb(22 62 70 / .06);
