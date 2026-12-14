@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101319">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <!-- page-metadata -->
+  <style>
+    :root{color-scheme:dark}
+    *{box-sizing:border-box}
+    body{margin:0;background:#101319;color:#e8edf4;font:14px system-ui,sans-serif}
+    header{min-height:70px;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;border-bottom:1px solid #2a303b}
+    h1{font-size:17px;margin:0 0 4px}
+    small{color:#9ba8b9}
+    .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    button,a{font:inherit;border:1px solid #343d4d;background:#1c2330;border-radius:8px;color:#e8edf4;padding:8px 12px;text-decoration:none;cursor:pointer}
+    button:hover,a:hover{border-color:#f08777}
+    button:focus-visible,a:focus-visible{outline:2px solid #f08777;outline-offset:3px}
+    #statusbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 22px;font-size:11px;color:#9ba8b9}
+    main{padding:0 10px 10px}
+    n8n-demo{display:block;width:100%;--n8n-workflow-min-height:calc(100dvh - 120px);--n8n-iframe-border-radius:10px}
+    #problem{margin:20px;padding:20px;border:1px solid #6e5140;border-radius:12px;background:#30281e;color:#f1d3aa;line-height:1.7}
+    #problem button{margin-top:10px}
+    #viewer-shell:fullscreen{background:#101319;padding:0;display:flex;align-items:stretch}
+    #viewer-shell:fullscreen n8n-demo{--n8n-workflow-min-height:100dvh}
+    footer{font-size:11px;color:#8696aa;padding:6px 22px 16px}
+    [hidden]{display:none!important}
+    @media(max-width:600px){header{padding:12px 14px}
+    h1{font-size:15px}
+    .actions{gap:6px}
+    button,a{font-size:12px;padding:7px 9px}
+    #statusbar{padding:10px 14px}
+    n8n-demo{--n8n-workflow-min-height:calc(100dvh - 180px)}
+    }
+    footer a { padding: 0; border: none; background: none; text-decoration: underline; }
+    #problem a { display: inline-block; margin-top: 10px; }
+    #viewer-shell:fullscreen n8n-demo { width: 100%; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><h1>From HTML to SQL</h1><small>Mostafa Elramady · n8n + SQL Server</small></div>
+    <div class="actions">
+      <button id="theme" type="button">Light mode</button>
+      <button id="fullscreen" type="button">Fullscreen</button>
+      <a href="/projects/html-to-sql-automation">Case study ↗</a>
+    </div>
+  </header>
+  <div id="statusbar" role="region" aria-label="Workflow preview status">
+    <span id="status" role="status" aria-live="polite">Loading n8n preview…</span>
+    <span>Canvas preview · Private node settings omitted</span>
+  </div>
+  <div id="problem" hidden role="alert">
+    <strong>The n8n preview is taking longer than expected.</strong>
+    <div>Retry the preview or explore all 21 nodes without connecting to n8n.</div>
+    <button type="button" id="retry">Reload preview</button>
+    <a href="__NODES_PATH__">View node details</a>
+  </div>
+  <main id="viewer-shell">
+    <n8n-demo id="workflow" frame="false" collapseformobile="false" clicktointeract="false"
+      hidecanvaserrors="true" disableinteractivity="false" theme="dark"></n8n-demo>
+  </main>
+  <footer>
+    Explore the workflow with n8n’s canvas controls. This presentation copy excludes private settings and business data.
+    <a href="__NODES_PATH__">Search node details</a>
+  </footer>
+  <script id="workflow-data" type="application/json">__WORKFLOW_JSON__</script>
+  <script type="module">
+    const viewer = document.getElementById("workflow");
+    const status = document.getElementById("status");
+    const problem = document.getElementById("problem");
+    const theme = document.getElementById("theme");
+    const workflow = document.getElementById("workflow-data").textContent;
+    const count = JSON.parse(workflow).nodes.length;
+    let timer;
+
+    function unavailable(message) {
+      clearTimeout(timer);
+      status.textContent = message;
+      problem.hidden = false;
+    }
+
+    function waiting() {
+      clearTimeout(timer);
+      problem.hidden = true;
+      status.textContent = "Loading n8n preview…";
+      timer = setTimeout(() => unavailable("Waiting for n8n preview service"), 25000);
+    }
+
+    window.addEventListener("message", event => {
+      const frame = viewer.shadowRoot?.querySelector("iframe");
+      if (!frame || event.source !== frame.contentWindow ||
+          event.origin !== "https://n8n-preview-service.internal.n8n.cloud") return;
+      let data;
+      try {
+        data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+      } catch { return; }
+      if (data?.command === "n8nReady") {
+        clearTimeout(timer);
+        problem.hidden = true;
+        status.textContent = count + " nodes · n8n canvas preview";
+      } else if (data?.command === "error") {
+        unavailable("Could not load the n8n preview");
+      }
+    });
+
+    theme.onclick = () => {
+      const dark = viewer.getAttribute("theme") === "dark";
+      viewer.setAttribute("theme", dark ? "light" : "dark");
+      theme.textContent = dark ? "Dark mode" : "Light mode";
+      waiting();
+    };
+    document.getElementById("fullscreen").onclick = async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.getElementById("viewer-shell").requestFullscreen();
+      } catch {
+        status.textContent = "Fullscreen is unavailable in this browser.";
+      }
+    };
+    document.getElementById("retry").onclick = () => location.reload();
+
+    waiting();
+    try {
+      await import("https://cdn.jsdelivr.net/npm/@n8n_io/n8n-demo-component@1.0.20/n8n-demo.bundled.js");
+      await customElements.whenDefined("n8n-demo");
+      viewer.workflow = workflow;
+      await viewer.updateComplete;
+      const frame = viewer.shadowRoot?.querySelector("iframe");
+      if (frame) frame.title = "From HTML to SQL workflow in n8n";
+    } catch {
+      unavailable("Could not load the n8n component");
+    }
+  </script>
+</body>
+</html>

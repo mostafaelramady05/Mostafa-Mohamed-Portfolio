@@ -72,6 +72,8 @@ An operational n8n workflow connecting document upload, extraction, accounting v
 
 I built an n8n workflow that reads six types of Arabic HTML reports and loads each into a separate Microsoft SQL Server table. In the interactive example, include or exclude the second page of an invoice to see how a missing line changes the total.
 
+[Explore the workflow in n8n](https://mostafa-mohamed-portfolio-one.vercel.app/workflows/html-to-sql) · [Compare the reports](https://mostafa-mohamed-portfolio-one.vercel.app/projects/html-to-sql-automation#examples)
+
 <details>
 <summary><strong>More analytics projects</strong></summary>
 

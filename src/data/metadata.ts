@@ -1,4 +1,4 @@
-import { getProjectBySlug, reportMapPath } from "./projects";
+import { getProjectBySlug, reportMapPath, reportNodesPath } from "./projects";
 
 const origin = "https://mostafa-mohamed-portfolio-one.vercel.app";
 
@@ -16,7 +16,8 @@ const covers: Record<string, string> = {
 export function pageMeta(pathname: string) {
   const path = pathname.replace(/\/$/, "") || "/";
   const isMap = path === reportMapPath;
-  const slug = isMap ? "html-to-sql-automation" : path.match(/^\/projects\/([^/]+)$/)?.[1];
+  const isNodes = path === reportNodesPath;
+  const slug = isMap || isNodes ? "html-to-sql-automation" : path.match(/^\/projects\/([^/]+)$/)?.[1];
   const project = getProjectBySlug(slug);
   const missing = !project && path !== "/" && path !== "/intake";
   let title = "Mostafa Elramady | Data Analyst & Accountant";
@@ -24,6 +25,9 @@ export function pageMeta(pathname: string) {
   if (isMap) {
     title = "From HTML to SQL · Interactive n8n workflow | Mostafa Elramady";
     description = "Explore 21 nodes across six report types, from a new HTML file in Google Drive to a batch insert in Microsoft SQL Server.";
+  } else if (isNodes) {
+    title = "From HTML to SQL · Node details | Mostafa Elramady";
+    description = "Search the workflow by node, table or column and see what each step does.";
   } else if (project) {
     title = project.title + " | Mostafa Elramady";
     description = project.summary;
@@ -44,7 +48,7 @@ export function pageMeta(pathname: string) {
     url,
     tags: {
       description,
-      robots: missing ? "noindex" : "index, follow",
+      robots: missing || isNodes ? "noindex" : "index, follow",
       "og:title": title,
       "og:description": description,
       "og:url": url,

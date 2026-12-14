@@ -26,6 +26,7 @@ export type Project = {
 };
 
 export const reportMapPath = "/workflows/html-to-sql";
+export const reportNodesPath = reportMapPath + "-nodes";
 
 export const projects: Project[] = [
   {

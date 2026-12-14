@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { reportMapPath } from "@/data/projects";
 import { ArrowLeft, ChevronRight, Expand, List, Minimize, Moon, Search, Sun, X } from "lucide-react";
 import WorkflowCanvas, { NodeIcon } from "@/components/WorkflowCanvas";
 import { nodes, edges, type ReportNode } from "@/data/reportNodes";
@@ -123,9 +123,9 @@ export default function ReportWorkflow() {
         if (event.key === "Escape" && panel) close();
       }}>
       <header className="map-header">
-        <Link to="/projects/html-to-sql-automation" className="map-button" aria-label="Back to case study" title="Back to case study">
+        <a href={reportMapPath} className="map-button" aria-label="Back to n8n preview" title="Back to n8n preview">
           <ArrowLeft />
-        </Link>
+        </a>
         <div className="map-heading">
           <h1>From HTML to SQL</h1>
           <p>n8n · {nodes.length} nodes · {branches.length} routes</p>

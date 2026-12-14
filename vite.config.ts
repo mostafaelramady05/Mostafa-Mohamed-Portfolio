@@ -1,12 +1,19 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "node:path";
-import { readFile } from "node:fs";
+import { readFile, readFileSync } from "node:fs";
 import { componentTagger } from "lovable-tagger";
-import { projects, reportMapPath } from "./src/data/projects";
+import { projects, reportMapPath, reportNodesPath } from "./src/data/projects";
 import { pageMeta, portrait } from "./src/data/metadata";
+import { preview } from "./src/data/n8nPreview";
 
 function withMetadata(html: string, route: string) {
+  // The canvas is a standalone HTML page, independent of the React app and its theme.
+  if (route === reportMapPath) {
+    html = readFileSync(path.resolve(__dirname, "src/pages/N8nPreview.html"), "utf8")
+      .replaceAll("__NODES_PATH__", reportNodesPath)
+      .replace("__WORKFLOW_JSON__", () => JSON.stringify(preview).replaceAll("<", "\\u003c"));
+  }
   const { title, url, tags } = pageMeta(route);
   const escape = (value: string) => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
   const entries = Object.entries(tags).map(([name, content]) => {
@@ -23,12 +30,13 @@ function withMetadata(html: string, route: string) {
 // Social crawlers need the correct head before the client router runs.
 function routePages(): Plugin {
   const routes = ["/intake", reportMapPath, ...projects.map(({ slug }) => "/projects/" + slug)];
+  const pages = [...routes, reportNodesPath];
   return {
     name: "portfolio-pages",
     enforce: "post",
     transformIndexHtml(html, context) {
       if (!context.server) return html;
-      const route = (context.originalUrl ?? context.path).split("?")[0];
+      const route = (context.originalUrl ?? context.path).split("?")[0].replace(/\/$/, "") || "/";
       return withMetadata(html, route === "/index.html" ? "/" : route);
     },
     // Match the clean URLs and custom error page used by the static host.
@@ -39,7 +47,7 @@ function routePages(): Plugin {
         const url = req.url?.split("?")[0];
         if (!url || url === "/" || path.extname(url)) return next();
         const route = url.replace(/\/$/, "");
-        if (routes.includes(route)) {
+        if (pages.includes(route)) {
           req.url = route + ".html";
           return next();
         }
@@ -55,7 +63,7 @@ function routePages(): Plugin {
       if (index?.type !== "asset") this.error("Missing portfolio entry page");
       const template = String(index.source);
       index.source = withMetadata(template, "/");
-      for (const route of [...routes, "/404"]) {
+      for (const route of [...pages, "/404"]) {
         this.emitFile({
           type: "asset",
           fileName: route.slice(1) + ".html",

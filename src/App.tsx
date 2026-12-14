@@ -5,7 +5,7 @@ import Intake from "./pages/Intake";
 import ProjectDetail from "./pages/ProjectDetail";
 import NotFound from "./pages/NotFound";
 import { pageMeta } from "./data/metadata";
-import { reportMapPath } from "./data/projects";
+import { reportNodesPath } from "./data/projects";
 
 const ReportWorkflow = lazy(() => import("./pages/ReportWorkflow"));
 
@@ -56,7 +56,7 @@ const App = () => (
       <Route path="/" element={<Index />} />
       <Route path="/intake" element={<Intake />} />
       <Route path="/projects/:slug" element={<ProjectDetail />} />
-      <Route path={reportMapPath} element={
+      <Route path={reportNodesPath} element={
         <Suspense fallback={<p className="p-6" role="status">Loading workflow…</p>}>
           <ReportWorkflow />
         </Suspense>
