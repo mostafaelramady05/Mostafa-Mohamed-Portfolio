@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 
 const skills = [
   { title: "Power BI and DAX", evidence: "Model demand across a bill of materials", slug: "manufacturing-mrp-inventory" },
-  { title: "Excel and Power Query", evidence: "Prepare job listings for a refreshable report", slug: "wuzzuf-job-market" },
-  { title: "Python and SQL", evidence: "Turn HTML records into queryable rows", slug: "html-to-sql-automation" },
+  { title: "Python and Power Query", evidence: "Collect and clean 306 job listings for analysis", slug: "wuzzuf-job-market" },
+  { title: "Financial reporting", evidence: "Trace the fall in operating income through a P&L", slug: "pnl-analyzer" },
   { title: "n8n and ERP integration", evidence: "Route uncertain invoices to a reviewer", slug: "purchase-invoice-automation" },
 ];
 
@@ -15,7 +15,7 @@ export default function Skills() {
         <div>
           <h2 className="section-title">Skills in practice</h2>
           <p className="mt-4 max-w-sm leading-relaxed text-muted-foreground">
-            Follow each skill to a project where I used it. I also work with Power Pivot and dbt.
+            Explore the reports and accounting workflows where I used these skills.
           </p>
         </div>
         <div>

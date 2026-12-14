@@ -10,7 +10,7 @@ export default function About() {
       <div className="space-y-5 text-lg leading-relaxed text-muted-foreground">
         <p>I’m Mostafa Mohamed Elramady, a data analyst based in Egypt. Since May 2025, I’ve worked remotely as a general accountant for an accounting office serving Saudi businesses.</p>
         <p>My day-to-day work includes sales and purchase invoices, tax returns and zakat returns. That experience shapes the questions I ask when building reports. Is the period complete? Can we trace a balance back to its source?</p>
-        <p>Alongside my accounting role, I’ve delivered three freelance Power BI dashboards for production planning, inventory and childcare operations.</p>
+        <p>Alongside my accounting role, I’ve delivered four Power BI dashboards for clients covering production planning, inventory, childcare operations and salon performance.</p>
         <p>I’m a fourth-year Business Information Systems student at Tanta University with an overall grade of Excellent.</p>
       </div>
     </section>

@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "node:path";
 import { readFile } from "node:fs";
 import { componentTagger } from "lovable-tagger";
-import { projects } from "./src/data/projects";
+import { projects, upcomingProject } from "./src/data/projects";
 import { pageMeta, portrait } from "./src/data/metadata";
 
 function withMetadata(html: string, route: string) {
@@ -23,6 +23,7 @@ function withMetadata(html: string, route: string) {
 // Social crawlers need the correct head before the client router runs.
 function routePages(): Plugin {
   const routes = ["/intake", ...projects.map(({ slug }) => "/projects/" + slug)];
+  const pageRoutes = [...routes, "/projects/" + upcomingProject.slug];
   return {
     name: "portfolio-pages",
     enforce: "post",
@@ -39,7 +40,7 @@ function routePages(): Plugin {
         const url = req.url?.split("?")[0];
         if (!url || url === "/" || path.extname(url)) return next();
         const route = url.replace(/\/$/, "");
-        if (routes.includes(route)) {
+        if (pageRoutes.includes(route)) {
           req.url = route + ".html";
           return next();
         }
@@ -55,7 +56,7 @@ function routePages(): Plugin {
       if (index?.type !== "asset") this.error("Missing portfolio entry page");
       const template = String(index.source);
       index.source = withMetadata(template, "/");
-      for (const route of [...routes, "/404"]) {
+      for (const route of [...pageRoutes, "/404"]) {
         this.emitFile({
           type: "asset",
           fileName: route.slice(1) + ".html",

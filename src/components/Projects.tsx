@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUpRight, ExternalLink, Github } from "lucide-react";
 import { Link } from "react-router-dom";
-import { featuredProjects, moreProjects, getProjectBySlug, type Project } from "@/data/projects";
+import { featuredProjects, moreProjects, upcomingProject, getProjectBySlug, type Project } from "@/data/projects";
 import ReportImage from "./ReportImage";
 import WorkflowShowcase from "./WorkflowShowcase";
 
@@ -43,8 +43,8 @@ export default function Projects() {
           <p className="mb-4 text-sm font-semibold text-primary">Accounting automation</p>
           <h3 id="process-heading" className="case-heading">Invoice checks before posting to Daftra</h3>
           <p className="mt-5 leading-relaxed text-muted-foreground">
-            I use n8n to read purchase invoices and check the buyer, supplier and invoice number.
-            If the supplier match is uncertain, the document waits for a person to review it.
+            When I record a purchase invoice, I need to know it belongs to the right buyer and hasn’t been posted before.
+            I built a workflow that checks those details, records validated invoices in Daftra and holds uncertain supplier matches for review.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
             <Link className="action inline-flex" to={`/projects/${invoice.slug}`}>Read case study <ArrowUpRight /></Link>
@@ -71,6 +71,10 @@ export default function Projects() {
               </Link>
             </article>
           ))}
+          <article id={upcomingProject.slug} tabIndex={-1} className="border-t border-border py-6">
+            <h3 className="text-lg font-semibold">{upcomingProject.title}</h3>
+            <p className="mt-2 text-sm text-muted-foreground">{upcomingProject.summary}</p>
+          </article>
         </div>
       </section>
     </section>

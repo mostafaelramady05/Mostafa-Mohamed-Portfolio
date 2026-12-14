@@ -1,31 +1,7 @@
 import "./Hero.css";
-import { ArrowDown, ArrowUpRight, Check, Download, FileText, Github, Linkedin, Mail, MapPin, Workflow } from "lucide-react";
+import { ArrowDown, Download, Github, Linkedin, Mail, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
 import { portrait } from "@/data/metadata";
-
-function Portrait() {
-  return (
-    <div className="portrait">
-      <div className="portrait-frame">
-        <img {...portrait} width="960" height="1200" alt="Mostafa Elramady" />
-      </div>
-      <Link to="/#projects" className="tool-float bi-link" aria-label="Explore my Power BI dashboards">
-        <span className="tool-glass glass">
-          <span className="bi-logo" aria-hidden="true"><i /><i /><i /></span>
-          Power BI
-        </span>
-      </Link>
-      <Link to="/#purchase-invoice-automation" className="tool-float automation-link">
-        <span className="tool-glass glass">
-          <span className="flow-icons" aria-hidden="true">
-            <FileText /><i /><Workflow /><i /><Check />
-          </span>
-          <span className="flex items-center justify-between gap-2">Invoice automation <ArrowUpRight size={16} /></span>
-        </span>
-      </Link>
-    </div>
-  );
-}
 
 export default function Hero() {
   return (
@@ -34,7 +10,7 @@ export default function Hero() {
         <p className="hero-label"><MapPin size={16} /> Based in Egypt</p>
         <h1>Data analyst <span>&amp; accountant.</span></h1>
         <p className="hero-intro">
-          I build Power BI dashboards that help teams plan production, manage stock and track profit. I also automate invoice checks with n8n and Daftra.
+          I’m a general accountant working with Saudi businesses. I’ve delivered four Power BI dashboards for clients and built a workflow to check and record the purchase invoices I handle in Daftra.
         </p>
         <div className="hero-actions">
           <Link to="/#projects" className="action inline-flex">View my work <ArrowDown /></Link>
@@ -46,7 +22,9 @@ export default function Hero() {
           <a href="mailto:mostafaelramady516@gmail.com" className="icon-link" aria-label="Email Mostafa"><Mail /></a>
         </div>
       </div>
-      <Portrait />
+      <div className="portrait">
+        <img {...portrait} width="960" height="1200" alt="Mostafa Elramady" />
+      </div>
     </section>
   );
 }

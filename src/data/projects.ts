@@ -25,6 +25,12 @@ export type Project = {
   links?: ProjectLink[];
 };
 
+export const upcomingProject = {
+  slug: "html-to-sql-automation",
+  title: "From HTML to SQL",
+  summary: "Case study in preparation.",
+};
+
 export const projects: Project[] = [
   {
     "slug": "manufacturing-mrp-inventory",
@@ -58,6 +64,13 @@ export const projects: Project[] = [
     ],
     "value": "A planner can select a finished product, trace its material requirements and compare them with available stock before reordering.",
     "images": [
+      {
+        "src": "/mrp-material-requirements.webp",
+        "width": 1276,
+        "height": 722,
+        "alt": "Raw material demand, stock and shortages in the Power BI planning report",
+        "caption": "The LDRE FILM row shows demand of 12,464.66 kg against 8,108.20 kg on hand. The report flags a requirement of about 4,356 kg and a 14-day lead time."
+      },
       {
         "src": "/fort-capital.png",
         "width": 921,
@@ -213,9 +226,9 @@ export const projects: Project[] = [
     "category": "Automation",
     "badge": "Accounting workflow",
     "featured": false,
-    "summary": "Follow a purchase invoice from upload through supplier checks, posting and verification in Daftra.",
-    "problem": "Extracting text is only the first step. A duplicate invoice, an uncertain supplier match or an unclear save response needs a specific accounting decision.",
-    "businessContext": "An operational accounting workflow used to register invoices in Daftra, with validation, review states, and posting verification.",
+    "summary": "I built an n8n workflow for my accounting work that checks purchase invoices, records them in Daftra and sends uncertain supplier matches for review.",
+    "problem": "Before recording a purchase invoice, I need to check who issued it, who it was billed to and whether it has already been posted.",
+    "businessContext": "I used n8n to connect those checks to Daftra. When the supplier match is unclear, the workflow keeps the original invoice for review.",
     "built": [
       "Built document upload, classification, and structured extraction.",
       "Added buyer, duplicate, supplier, and required-field checks.",
@@ -256,35 +269,69 @@ export const projects: Project[] = [
     ]
   },
   {
-    "slug": "html-to-sql-automation",
-    "title": "From HTML to SQL",
-    "shortTitle": "HTML to SQL with Python",
-    "category": "Data Workflow",
+    "slug": "pnl-analyzer",
+    "title": "Profit and loss analysis",
+    "shortTitle": "Profit and loss analysis",
+    "category": "Analytics",
     "badge": "Personal project",
     "featured": false,
-    "summary": "Extract fields from HTML with Python and load clean rows into a SQL table.",
-    "problem": "Exported HTML can mix formatting and data. Copying values by hand makes it hard to repeat the same transformations when the file changes.",
-    "businessContext": "I separated parsing, cleanup and loading so each step could be checked independently.",
+    "summary": "Why did operating income fall 42% when revenue fell 15%? I traced the January-to-February change through the income statement.",
+    "problem": "How much revenue remains after direct costs, and how do operating expenses change that result?",
+    "businessContext": "I built a Power BI income statement to compare results month by month and a separate simulator to test pricing and cost assumptions.",
     "built": [
-      "Parsed HTML content and selected the fields needed for structured storage.",
-      "Cleaned and transformed extracted values before loading.",
-      "Designed a repeatable load step into a SQL database.",
-      "Separated extraction, transformation, and storage so each stage can be tested independently."
+      "Organized revenue, cost of sales and operating expenses into an income statement.",
+      "Used DAX to compare each line with revenue and with the previous month.",
+      "Added a waterfall chart to show how each month contributes to operating income.",
+      "Created a simulator with controls for unit price, quantity, cost and operating expenses."
     ],
     "workflow": [
-      "HTML source / file",
-      "Extraction",
-      "Cleaning & transformation",
-      "SQL load",
-      "Queryable dataset"
+      "Financial data",
+      "Excel preparation",
+      "Power BI model",
+      "P&L review"
     ],
     "tools": [
-      "Python",
-      "BeautifulSoup",
-      "SQL",
-      "Data transformation"
+      "Power BI",
+      "DAX",
+      "Excel",
+      "Financial reporting"
     ],
-    "value": "Once the fields are stored as rows, the same query can run on later exports. Checking the row count and duplicate keys after each load helps catch changes in the source."
+    "value": "From January to February, revenue fell 15% while operating income fell 42%. Gross margin stayed close to 41–42%, but operating expenses rose from $70,138 to $111,037. That makes the expense increase worth investigating alongside the sales decline.",
+    "images": [
+      {
+        "src": "/pnl.png",
+        "width": 1143,
+        "height": 655,
+        "alt": "Profit and loss Power BI analyzer",
+        "caption": "Dividing gross profit by revenue gives a gross margin of 41.5% for the displayed totals. The table rounds that to 42%."
+      },
+      {
+        "src": "/pnl-income-statement.png",
+        "width": 1280,
+        "height": 719,
+        "alt": "Monthly income statement with operating income of $191,136 in January and $109,913 in February",
+        "caption": "The January and February columns show where the drop in operating income came from. Read down each column from revenue to cost of sales and operating expenses."
+      },
+      {
+        "src": "/pnl-scenario.png",
+        "width": 1116,
+        "height": 630,
+        "alt": "Power BI profit and loss simulator with inputs for unit price, quantity, cost and expenses",
+        "caption": "This hypothetical scenario raises unit price by 55% and reduces quantity by 35%. The figures at the top show simulated changes and should be read separately from the recorded results."
+      }
+    ],
+    "links": [
+      {
+        "label": "Read project post",
+        "type": "linkedin",
+        "url": "https://www.linkedin.com/posts/mostafa-mohamed-2749b42a4_powerbi-financialmodeling-businessintelligence-ugcPost-7314747842475008000-dKi9/"
+      },
+      {
+        "label": "View on GitHub",
+        "type": "github",
+        "url": "https://github.com/mostafaelramady05/Profit-and-Loss-Analyzer"
+      }
+    ]
   },
   {
     "slug": "salla-call-center",
@@ -449,84 +496,20 @@ export const projects: Project[] = [
     ]
   },
   {
-    "slug": "pnl-analyzer",
-    "title": "Profit and loss analysis",
-    "shortTitle": "Profit and loss analysis",
-    "category": "Analytics",
-    "badge": "Personal project",
-    "featured": false,
-    "summary": "Trace revenue through gross margin to operating income in Power BI.",
-    "problem": "How much revenue remains after direct costs, and how do operating expenses change that result?",
-    "businessContext": "I built a Power BI income statement to compare results month by month and a separate simulator to test pricing and cost assumptions.",
-    "built": [
-      "Organized revenue, cost of sales and operating expenses into an income statement.",
-      "Used DAX to compare each line with revenue and with the previous month.",
-      "Added a waterfall chart to show how each month contributes to operating income.",
-      "Created a simulator with controls for unit price, quantity, cost and operating expenses."
-    ],
-    "workflow": [
-      "Financial data",
-      "Excel preparation",
-      "Power BI model",
-      "P&L review"
-    ],
-    "tools": [
-      "Power BI",
-      "DAX",
-      "Excel",
-      "Financial reporting"
-    ],
-    "value": "From January to February, revenue fell 15% while operating income fell 42%. Gross margin stayed close to 41–42%, but operating expenses rose from $70,138 to $111,037. That makes the expense increase worth investigating alongside the sales decline.",
-    "images": [
-      {
-        "src": "/pnl.png",
-        "width": 1143,
-        "height": 655,
-        "alt": "Profit and loss Power BI analyzer",
-        "caption": "Dividing gross profit by revenue gives a gross margin of 41.5% for the displayed totals. The table rounds that to 42%."
-      },
-      {
-        "src": "/pnl-income-statement.png",
-        "width": 1280,
-        "height": 719,
-        "alt": "Monthly income statement with operating income of $191,136 in January and $109,913 in February",
-        "caption": "The January and February columns show where the drop in operating income came from. Read down each column from revenue to cost of sales and operating expenses."
-      },
-      {
-        "src": "/pnl-scenario.png",
-        "width": 1116,
-        "height": 630,
-        "alt": "Power BI profit and loss simulator with inputs for unit price, quantity, cost and expenses",
-        "caption": "This hypothetical scenario raises unit price by 55% and reduces quantity by 35%. The figures at the top show simulated changes and should be read separately from the recorded results."
-      }
-    ],
-    "links": [
-      {
-        "label": "Read project post",
-        "type": "linkedin",
-        "url": "https://www.linkedin.com/posts/mostafa-mohamed-2749b42a4_powerbi-financialmodeling-businessintelligence-ugcPost-7314747842475008000-dKi9/"
-      },
-      {
-        "label": "View on GitHub",
-        "type": "github",
-        "url": "https://github.com/mostafaelramady05/Profit-and-Loss-Analyzer"
-      }
-    ]
-  },
-  {
     "slug": "venus-care",
-    "title": "Beauty salon performance",
-    "shortTitle": "Beauty salon performance",
+    "title": "Venus Care salon performance",
+    "shortTitle": "Venus Care salon performance",
     "category": "Analytics",
-    "badge": "Personal project",
-    "featured": false,
-    "summary": "Review booking patterns and compare salon revenue with operating expenses.",
-    "problem": "Do bookings generate enough revenue to cover materials, wages and other running costs?",
-    "businessContext": "A portfolio project focused on service-business analytics.",
+    "badge": "Client project",
+    "featured": true,
+    "displayOrder": 4,
+    "summary": "I built a Power BI report for the owner of Venus Care to see which days drew the most bookings and whether revenue covered the salon’s expenses.",
+    "problem": "Which days are busiest, and where is the salon spending more than it earns?",
+    "businessContext": "I worked with the salon owner to bring bookings, client visits, monthly revenue and expenses into one view.",
     "built": [
-      "Prepared booking and service data.",
-      "Built client, service, and staff views.",
-      "Designed recurring operating KPIs."
+      "Grouped bookings by weekday and tracked repeat client visits.",
+      "Compared monthly revenue with expenses and net profit or loss.",
+      "Broke expenses down by category, including materials and salaries."
     ],
     "workflow": [
       "Business data",
@@ -540,7 +523,7 @@ export const projects: Project[] = [
       "DAX",
       "Data modeling"
     ],
-    "value": "In the practice dataset, expenses of 49,121 exceed revenue of 18,134 by 30,987. Materials and salaries are the two largest expense categories to examine.",
+    "value": "For the period shown, revenue was 18,134 and expenses were 49,121, a loss of 30,987. Materials and salaries were the two largest expenses. Wednesday was the busiest day with 14 bookings.",
     "images": [
       {
         "src": "/Venus-Care.png",

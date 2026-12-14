@@ -8,8 +8,13 @@ const movements = [
 
 // Values as displayed in the supplied overview, ordered by the local work week.
 const dailyRevenue = [
-  ["Sun", 2399.9], ["Mon", 2779], ["Tue", 1676.7], ["Wed", 2345],
-  ["Thu", 3464.7], ["Fri", 3837.4], ["Sat", 1538],
+  ["Sun", 2399.9],
+  ["Mon", 1538],
+  ["Tue", 2779],
+  ["Wed", 1766.3],
+  ["Thu", 3464.7],
+  ["Fri", 3837.4],
+  ["Sat", 2345],
 ] as const;
 
 function MaterialPreview() {
@@ -65,6 +70,19 @@ export default function ProjectPreview({ slug }: { slug: string }) {
           ))}
         </div>
       </div>
+    );
+  }
+
+  if (slug === "venus-care") {
+    return (
+      <aside className="preview" aria-label="Salon booking pattern">
+        <div className="preview-label">Bookings by weekday</div>
+        <p className="preview-title">Wednesday was the busiest day</p>
+        <p className="text-sm leading-relaxed">
+          The owner’s report shows <strong>14 bookings on Wednesday</strong> and 10 on Friday.
+          Each of the other weekdays had 7 or 8 bookings in the selected period.
+        </p>
+      </aside>
     );
   }
 

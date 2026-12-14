@@ -4,7 +4,7 @@
 
 ### Data Analyst & General Accountant
 
-**Power BI reporting and invoice automation with n8n and Daftra**
+**Four client dashboards and an invoice workflow built for my accounting work**
 
 [**Explore my portfolio ↗**](https://mostafa-mohamed-portfolio-one.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/mostafa-mohamed-2749b42a4/) · [Email](mailto:mostafaelramady516@gmail.com)
 
@@ -20,9 +20,9 @@ Based in **Egypt** · Fourth-year **BIS student at Tanta University**, Excellent
 
 | Capability                            | Tools                             | Work to explore                                                                                                                       |
 | ------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Business reporting and KPI design     | Power BI · DAX · Data Modeling    | [Hospitality performance](https://mostafa-mohamed-portfolio-one.vercel.app/projects/saudi-childcare-performance)                      |
+| Business reporting and KPI design     | Power BI · DAX · Data Modeling    | [Childcare operations](https://mostafa-mohamed-portfolio-one.vercel.app/projects/saudi-childcare-performance)                      |
 | Preparing and combining business data | Excel · Power Query · Power Pivot | [Production and material planning](https://mostafa-mohamed-portfolio-one.vercel.app/projects/manufacturing-mrp-inventory)             |
-| Queries and data transformations      | Python · SQL                      | [From HTML to SQL](https://mostafa-mohamed-portfolio-one.vercel.app/projects/html-to-sql-automation)                                  |
+| Financial reporting                   | Power BI · DAX                    | [Profit and loss analysis](https://mostafa-mohamed-portfolio-one.vercel.app/projects/pnl-analyzer)                                  |
 | Improving recurring processes         | n8n · APIs · ERP Systems · Daftra | [Explore the live invoice workflow](https://mostafaelramady05.github.io/AI-Assisted-Purchase-Invoice-Automation/workflow-viewer.html) |
 
 ## Selected client work
@@ -43,13 +43,21 @@ Review inbound and outbound movement, slow-moving stock, aging, availability, an
 
 [Explore the case study](https://mostafa-mohamed-portfolio-one.vercel.app/projects/inventory-movement-aging)
 
-### 03 — Children’s Hospitality Performance
+### 03 — Childcare Center Performance
 
 **Jeddah, Saudi Arabia · Client dashboard**
 
 Connect revenue, expenses, profit, attendance, and customer segments to support recurring management review.
 
 [Explore the case study](https://mostafa-mohamed-portfolio-one.vercel.app/projects/saudi-childcare-performance)
+
+### 04 — Venus Care Salon Performance
+
+**Venus Care · Client dashboard**
+
+I worked with the salon owner to compare bookings by weekday, track monthly revenue and identify the largest expenses.
+
+[Explore the case study](https://mostafa-mohamed-portfolio-one.vercel.app/projects/venus-care)
 
 ## See process improvement in practice
 

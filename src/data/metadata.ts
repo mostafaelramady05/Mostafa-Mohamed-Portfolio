@@ -1,15 +1,15 @@
-import { getProjectBySlug } from "./projects";
+import { getProjectBySlug, upcomingProject } from "./projects";
 
 const origin = "https://mostafa-mohamed-portfolio-one.vercel.app";
 
 export const portrait = {
   src: "/mostafa-960.webp",
   srcSet: "/mostafa-480.webp 480w, /mostafa-960.webp 960w",
-  sizes: "(max-width: 760px) min(56vw, 240px), min(33vw, 392px)",
+  sizes: "(max-width: 760px) min(52vw, 208px), min(33vw, 392px)",
 };
 
 const covers: Record<string, string> = {
-  "html-to-sql-automation": "/share-sql.jpg",
+  [upcomingProject.slug]: "/share-sql.jpg",
   "purchase-invoice-automation": "/share-workflow.jpg",
 };
 
@@ -17,12 +17,16 @@ export function pageMeta(pathname: string) {
   const path = pathname.replace(/\/$/, "") || "/";
   const slug = path.match(/^\/projects\/([^/]+)$/)?.[1];
   const project = getProjectBySlug(slug);
-  const missing = !project && path !== "/" && path !== "/intake";
+  const upcoming = slug === upcomingProject.slug;
+  const missing = !upcoming && !project && path !== "/" && path !== "/intake";
   let title = "Mostafa Elramady | Data Analyst & Accountant";
-  let description = "Power BI dashboards for production, stock and profitability, plus invoice automation with n8n and Daftra. Explore Mostafa Elramady’s client work.";
+  let description = "General accountant serving Saudi businesses and freelance data analyst. Explore four client dashboards and the purchase invoice workflow I built for my accounting work.";
   if (project) {
     title = project.title + " | Mostafa Elramady";
     description = project.summary;
+  } else if (upcoming) {
+    title = upcomingProject.title + " | Mostafa Elramady";
+    description = upcomingProject.summary;
   } else if (path === "/intake") {
     title = "Discuss a project | Mostafa Elramady";
     description = "Describe your reporting, dashboard or automation project in English or Arabic.";
@@ -32,7 +36,7 @@ export function pageMeta(pathname: string) {
   }
 
   const url = origin + (missing ? "/404" : path);
-  const cover = project && covers[project.slug];
+  const cover = slug && covers[slug];
   const image = origin + (cover ?? project?.images?.[0]?.src ?? "/share-home.jpg");
   const imageAlt = cover ? title : project?.images?.[0]?.alt ?? "Mostafa Elramady, data analyst and accountant";
   return {
@@ -40,7 +44,7 @@ export function pageMeta(pathname: string) {
     url,
     tags: {
       description,
-      robots: missing ? "noindex" : "index, follow",
+      robots: missing || upcoming ? "noindex" : "index, follow",
       "og:title": title,
       "og:description": description,
       "og:url": url,

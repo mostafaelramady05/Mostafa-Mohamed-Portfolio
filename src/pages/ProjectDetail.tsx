@@ -6,41 +6,31 @@ import ReportImage from "@/components/ReportImage";
 import ProjectPreview from "@/components/ProjectPreview";
 import WorkflowDiagram from "@/components/WorkflowDiagram";
 import WorkflowShowcase from "@/components/WorkflowShowcase";
-import { getProjectBySlug } from "@/data/projects";
+import { getProjectBySlug, upcomingProject } from "@/data/projects";
 import NotFound from "./NotFound";
-
-const sampleQuery = `WITH listings(id, city) AS (
-  VALUES (1, 'Cairo'), (1, 'Cairo'),
-         (2, 'Cairo'), (3, 'Jeddah')
-)
-SELECT city,
-       COUNT(DISTINCT id) AS total
-FROM listings
-GROUP BY city
-ORDER BY total DESC;`;
-
-function SqlExample() {
-  return (
-    <figure className="min-w-0">
-      <pre className="whitespace-pre-wrap rounded-lg bg-[#102f28] p-4 text-xs leading-relaxed text-emerald-100 sm:p-7 sm:text-sm"
-        aria-label="SQL query using four example rows"><code>{sampleQuery}</code></pre>
-      <figcaption className="mt-3 text-sm leading-relaxed text-muted-foreground">
-        In this SQLite example, the first record appears twice. Counting distinct IDs gives two listings in Cairo and one in Jeddah.
-      </figcaption>
-    </figure>
-  );
-}
 
 export default function ProjectDetail() {
   const { slug } = useParams();
   const project = getProjectBySlug(slug);
+  if (slug === upcomingProject.slug) {
+    return (
+      <>
+        <Header />
+        <main id="main" tabIndex={-1} className="wrap py-16">
+          <h1 className="section-title">{upcomingProject.title}</h1>
+          <p className="mt-4 text-muted-foreground">{upcomingProject.summary}</p>
+          <Link to="/#additional-work" className="text-link mt-6"><ArrowLeft /> Back to projects</Link>
+        </main>
+        <Footer />
+      </>
+    );
+  }
   if (!project) return <NotFound />;
 
   const isInvoice = project.slug === "purchase-invoice-automation";
   const back = "/#" + project.slug;
   const preview = project.featured ? <ProjectPreview slug={project.slug} />
-    : isInvoice ? <WorkflowShowcase />
-    : project.slug === "html-to-sql-automation" ? <SqlExample /> : null;
+    : isInvoice ? <WorkflowShowcase /> : null;
 
   return (
     <>
