@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUpRight, ExternalLink, Github } from "lucide-react";
 import { Link } from "react-router-dom";
-import { featuredProjects, moreProjects, upcomingProject, getProjectBySlug, type Project } from "@/data/projects";
+import { featuredProjects, moreProjects, getProjectBySlug, type Project } from "@/data/projects";
 import ReportImage from "./ReportImage";
 import WorkflowShowcase from "./WorkflowShowcase";
 
@@ -25,8 +25,10 @@ function ClientProject({ project }: { project: Project }) {
 }
 
 const invoice = getProjectBySlug("purchase-invoice-automation")!;
+const reports = getProjectBySlug("html-to-sql-automation")!;
 const workflowUrl = invoice.links?.find((link) => link.type === "live")?.url;
-const personal = moreProjects.filter((project) => project !== invoice);
+const personal = moreProjects.filter((project) => project.badge === "Personal project");
+const workflowLayout = "border-t border-border py-14 grid items-center gap-8 lg:grid-cols-[4fr_5fr] lg:gap-20";
 
 export default function Projects() {
   return (
@@ -38,7 +40,7 @@ export default function Projects() {
       <div className="client-work">
         {featuredProjects.map(project => <ClientProject project={project} key={project.slug} />)}
       </div>
-      <article id={invoice.slug} tabIndex={-1} className="border-t border-border py-14 grid items-center gap-8 lg:grid-cols-[4fr_5fr] lg:gap-20">
+      <article id={invoice.slug} tabIndex={-1} className={workflowLayout}>
         <div>
           <p className="mb-4 text-sm font-semibold text-primary">Accounting automation</p>
           <h3 id="process-heading" className="case-heading">Invoice checks before posting to Daftra</h3>
@@ -47,7 +49,7 @@ export default function Projects() {
             I built a workflow that checks those details, records validated invoices in Daftra and holds uncertain supplier matches for review.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Link className="action inline-flex" to={`/projects/${invoice.slug}`}>Read case study <ArrowUpRight /></Link>
+            <Link className="action inline-flex" aria-label="Read case study on purchase invoice automation" to={`/projects/${invoice.slug}`}>Read case study <ArrowUpRight /></Link>
             {invoice.links?.filter((link) => link.type === "github").map((link) => (
               <a key={link.url} className="text-link" href={link.url} target="_blank" rel="noreferrer">
                 <Github /> {link.label}
@@ -55,7 +57,20 @@ export default function Projects() {
             ))}
           </div>
         </div>
-        <WorkflowShowcase href={workflowUrl} />
+        <WorkflowShowcase kind="invoice" href={workflowUrl} />
+      </article>
+      <article id={reports.slug} tabIndex={-1} className={workflowLayout}>
+        <div>
+          <p className="mb-4 eyebrow">Report automation</p>
+          <h3 className="case-heading">{reports.title}</h3>
+          <p className="mt-5 leading-relaxed text-muted-foreground">
+            A single invoice could span two HTML files. I built a workflow that reads six types of Arabic reports
+            and loads the rows into SQL Server so I can review the whole transaction.
+          </p>
+          <Link className="action mt-6 inline-flex" aria-label="Read case study on From HTML to SQL"
+            to={`/projects/${reports.slug}`}>Read case study <ArrowUpRight /></Link>
+        </div>
+        <WorkflowShowcase kind="reports" />
       </article>
       <section id="additional-work" tabIndex={-1} className="border-t border-border pt-12 sm:pt-16">
         <h2 className="section-title mb-7">Personal projects</h2>
@@ -71,10 +86,6 @@ export default function Projects() {
               </Link>
             </article>
           ))}
-          <article id={upcomingProject.slug} tabIndex={-1} className="border-t border-border py-6">
-            <h3 className="text-lg font-semibold">{upcomingProject.title}</h3>
-            <p className="mt-2 text-sm text-muted-foreground">{upcomingProject.summary}</p>
-          </article>
         </div>
       </section>
     </section>

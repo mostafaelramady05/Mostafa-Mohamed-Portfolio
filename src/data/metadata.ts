@@ -1,4 +1,4 @@
-import { getProjectBySlug, upcomingProject } from "./projects";
+import { getProjectBySlug } from "./projects";
 
 const origin = "https://mostafa-mohamed-portfolio-one.vercel.app";
 
@@ -9,7 +9,7 @@ export const portrait = {
 };
 
 const covers: Record<string, string> = {
-  [upcomingProject.slug]: "/share-sql.jpg",
+  "html-to-sql-automation": "/share-sql.jpg",
   "purchase-invoice-automation": "/share-workflow.jpg",
 };
 
@@ -17,16 +17,12 @@ export function pageMeta(pathname: string) {
   const path = pathname.replace(/\/$/, "") || "/";
   const slug = path.match(/^\/projects\/([^/]+)$/)?.[1];
   const project = getProjectBySlug(slug);
-  const upcoming = slug === upcomingProject.slug;
-  const missing = !upcoming && !project && path !== "/" && path !== "/intake";
+  const missing = !project && path !== "/" && path !== "/intake";
   let title = "Mostafa Elramady | Data Analyst & Accountant";
-  let description = "General accountant serving Saudi businesses and freelance data analyst. Explore four client dashboards and the purchase invoice workflow I built for my accounting work.";
+  let description = "General accountant serving Saudi businesses and freelance data analyst. Explore four client dashboards, invoice checks in Daftra and HTML report automation with SQL Server.";
   if (project) {
     title = project.title + " | Mostafa Elramady";
     description = project.summary;
-  } else if (upcoming) {
-    title = upcomingProject.title + " | Mostafa Elramady";
-    description = upcomingProject.summary;
   } else if (path === "/intake") {
     title = "Discuss a project | Mostafa Elramady";
     description = "Describe your reporting, dashboard or automation project in English or Arabic.";
@@ -44,7 +40,7 @@ export function pageMeta(pathname: string) {
     url,
     tags: {
       description,
-      robots: missing || upcoming ? "noindex" : "index, follow",
+      robots: missing ? "noindex" : "index, follow",
       "og:title": title,
       "og:description": description,
       "og:url": url,

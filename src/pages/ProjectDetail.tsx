@@ -1,36 +1,26 @@
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowUpRight, Github, Linkedin } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUpRight, Github, Linkedin } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ReportImage from "@/components/ReportImage";
 import ProjectPreview from "@/components/ProjectPreview";
 import WorkflowDiagram from "@/components/WorkflowDiagram";
 import WorkflowShowcase from "@/components/WorkflowShowcase";
-import { getProjectBySlug, upcomingProject } from "@/data/projects";
+import ReportExamples from "@/components/ReportExamples";
+import { getProjectBySlug } from "@/data/projects";
 import NotFound from "./NotFound";
 
 export default function ProjectDetail() {
   const { slug } = useParams();
   const project = getProjectBySlug(slug);
-  if (slug === upcomingProject.slug) {
-    return (
-      <>
-        <Header />
-        <main id="main" tabIndex={-1} className="wrap py-16">
-          <h1 className="section-title">{upcomingProject.title}</h1>
-          <p className="mt-4 text-muted-foreground">{upcomingProject.summary}</p>
-          <Link to="/#additional-work" className="text-link mt-6"><ArrowLeft /> Back to projects</Link>
-        </main>
-        <Footer />
-      </>
-    );
-  }
   if (!project) return <NotFound />;
 
   const isInvoice = project.slug === "purchase-invoice-automation";
+  const isReports = project.slug === "html-to-sql-automation";
   const back = "/#" + project.slug;
   const preview = project.featured ? <ProjectPreview slug={project.slug} />
-    : isInvoice ? <WorkflowShowcase /> : null;
+    : isInvoice ? <WorkflowShowcase kind="invoice" />
+    : isReports ? <WorkflowShowcase kind="reports" /> : null;
 
   return (
     <>
@@ -43,6 +33,9 @@ export default function ProjectDetail() {
             <h1 className="text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl xl:text-6xl">{project.title}</h1>
             <p className="mt-5 text-lg leading-relaxed text-muted-foreground">{project.summary}</p>
             <p className="mt-4 text-sm font-medium leading-relaxed">{project.tools.join(" · ")}</p>
+            {isReports && (
+              <Link to="#examples" className="action mt-6 inline-flex">Compare the reports <ArrowDown /></Link>
+            )}
             {project.links?.length && (
               <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
                 {project.links.map(({ type, label, url }) => {
@@ -68,6 +61,7 @@ export default function ProjectDetail() {
           </div>
         </section>
 
+        {isReports && <ReportExamples />}
         {!isInvoice && project.images?.map((image, index) => (
           <figure key={image.src} className="mx-auto mb-12 max-w-5xl">
             <ReportImage title={project.title} image={image} eager={index === 0} />
@@ -81,14 +75,14 @@ export default function ProjectDetail() {
             {project.built.map((item) => <li key={item}>{item}</li>)}
           </ul>
         </section>
-        {!isInvoice && (
+        {!isInvoice && !isReports && (
           <section className="border-t border-border py-10">
             <h2 className="mb-5 text-2xl font-semibold tracking-tight">How it works</h2>
             <WorkflowDiagram steps={project.workflow} />
           </section>
         )}
         <section className="grid gap-6 border-t border-border pt-10 md:grid-cols-[1fr_2fr] md:gap-14">
-          <h2 className="text-2xl font-semibold tracking-tight">What it tells us</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">{isReports ? "What changed" : "What it tells us"}</h2>
           <div>
             <p className="text-lg leading-relaxed">{project.value}</p>
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2">

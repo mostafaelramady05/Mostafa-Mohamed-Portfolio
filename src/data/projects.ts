@@ -25,12 +25,6 @@ export type Project = {
   links?: ProjectLink[];
 };
 
-export const upcomingProject = {
-  slug: "html-to-sql-automation",
-  title: "From HTML to SQL",
-  summary: "Case study in preparation.",
-};
-
 export const projects: Project[] = [
   {
     "slug": "manufacturing-mrp-inventory",
@@ -267,6 +261,31 @@ export const projects: Project[] = [
         "url": "https://github.com/mostafaelramady05/AI-Assisted-Purchase-Invoice-Automation/blob/main/sample-case.md"
       }
     ]
+  },
+  {
+    "slug": "html-to-sql-automation",
+    "title": "From HTML to SQL",
+    "shortTitle": "From HTML to SQL",
+    "category": "Data Workflow",
+    "badge": "Accounting workflow",
+    "featured": false,
+    "summary": "I built an n8n workflow that turns six types of static Arabic HTML reports into rows I can query in Microsoft SQL Server.",
+    "problem": "The last three lines on page 76 add up to 521.00. The invoice continues on page 77.",
+    "businessContext": "The next file starts with a line worth −650.00. To get the right total, I needed to bring both pages together, keep the negative signs and group the rows by invoice number.",
+    "built": [
+      "I set n8n to check a Google Drive folder for new reports every three minutes. A code in each filename selects the right JavaScript parser.",
+      "I decoded the Arabic text using Windows-1256 and wrote separate rules for each layout. For example, the purchases parser reads the order details from the header and attaches them to each item.",
+      "I mapped each report to its own SQL Server table and grouped the inserts into batches of up to 50 rows."
+    ],
+    "workflow": [
+      "Google Drive",
+      "Filename routing",
+      "HTML parsing",
+      "Data cleaning",
+      "SQL Server"
+    ],
+    "tools": ["n8n", "Google Drive", "JavaScript", "Microsoft SQL Server"],
+    "value": "I can now group purchases by order, compare stock across sizes and include negative sales lines in a net sales total without reopening the HTML reports."
   },
   {
     "slug": "pnl-analyzer",

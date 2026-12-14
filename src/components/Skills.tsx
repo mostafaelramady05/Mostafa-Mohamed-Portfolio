@@ -6,6 +6,7 @@ const skills = [
   { title: "Python and Power Query", evidence: "Collect and clean 306 job listings for analysis", slug: "wuzzuf-job-market" },
   { title: "Financial reporting", evidence: "Trace the fall in operating income through a P&L", slug: "pnl-analyzer" },
   { title: "n8n and ERP integration", evidence: "Route uncertain invoices to a reviewer", slug: "purchase-invoice-automation" },
+  { title: "JavaScript and SQL Server", evidence: "Turn six HTML report formats into queryable tables", slug: "html-to-sql-automation" },
 ];
 
 export default function Skills() {
